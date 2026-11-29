@@ -1,0 +1,277 @@
+function safeEditorUrl(value, link = true) {
+    if (/[\x00-\x20\\]/.test(value)) return false;
+    return /^https?:\/\/[^/]+/i.test(value) || /^\/(?!\/)/.test(value)
+        || (link && /^(?:#|mailto:|tel:)/i.test(value));
+}
+
+function cleanEditorHtml(html) {
+    const body = new DOMParser().parseFromString(html, 'text/html').body;
+    const allowed = new Set('p div br h1 h2 h3 h4 h5 h6 b strong i em u s blockquote ul ol li a img hr pre code table thead tbody tr th td'.split(' '));
+    body.querySelectorAll('script,style,iframe,object,svg,math,template').forEach(node => node.remove());
+    body.querySelectorAll('*').forEach(node => {
+        const tag = node.localName;
+        if (!allowed.has(tag)) {
+            node.replaceWith(...node.childNodes);
+            return;
+        }
+        [...node.attributes].forEach(attribute => {
+            const { name, value } = attribute;
+            const safe = (name === 'style' && /^text-align:\s*(left|right|center|justify);?$/i.test(value))
+                || (tag === 'a' && name === 'href' && safeEditorUrl(value))
+                || (tag === 'img' && ((name === 'src' && safeEditorUrl(value, false)) || name === 'alt'));
+            if (!safe) node.removeAttribute(name);
+        });
+    });
+    return body.innerHTML;
+}
+
+document.querySelectorAll('.classic-editor').forEach(editor => {
+    const textarea = editor.querySelector('textarea');
+    const visual = editor.querySelector('[data-rich-visual]');
+    const toolbar = editor.querySelector('[data-rich-controls]');
+    const format = editor.querySelector('[data-rich-format]');
+    const status = editor.querySelector('[data-rich-status]');
+    const linkFields = editor.querySelector('[data-rich-link-fields]');
+    const linkInput = linkFields.querySelector('input');
+    const mediaButton = editor.querySelector('[data-rich-media]');
+    let mode = 'visual';
+    let range = null;
+
+    function updateWords() {
+        const text = mode === 'visual' ? visual.innerText :
+            new DOMParser().parseFromString(textarea.value, 'text/html').body.textContent;
+        const count = text.trim().split(/\s+/).filter(Boolean).length;
+        status.textContent = count + (count === 1 ? ' word' : ' words');
+    }
+
+    function syncVisual() {
+        textarea.value = visual.textContent.trim() || visual.querySelector('img') ? cleanEditorHtml(visual.innerHTML) : '';
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function setMode(next, focus = true) {
+        if (next !== mode) {
+            if (next === 'code') {
+                syncVisual();
+            } else {
+                visual.innerHTML = cleanEditorHtml(textarea.value);
+                range = null;
+            }
+            mode = next;
+        }
+        visual.hidden = next !== 'visual';
+        textarea.hidden = next !== 'code';
+        format.hidden = next !== 'visual';
+        if (mediaButton) mediaButton.hidden = next !== 'visual';
+        linkFields.hidden = true;
+        editor.querySelectorAll('[data-rich-mode]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.richMode === mode));
+        });
+        updateWords();
+        if (focus) (mode === 'visual' ? visual : textarea).focus();
+    }
+
+    function restoreSelection() {
+        visual.focus();
+        const selection = window.getSelection();
+        if (range && visual.contains(range.commonAncestorContainer)) {
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+    }
+
+    function command(name, value = null) {
+        restoreSelection();
+        document.execCommand(name, false, value);
+        syncVisual();
+    }
+
+    toolbar.hidden = false;
+    status.hidden = false;
+    setMode('visual', false);
+    document.addEventListener('selectionchange', () => {
+        const selection = window.getSelection();
+        if (selection.rangeCount && visual.contains(selection.anchorNode) && visual.contains(selection.focusNode)) {
+            range = selection.getRangeAt(0).cloneRange();
+        }
+    });
+    editor.querySelectorAll('[data-rich-mode]').forEach(button => {
+        button.addEventListener('click', () => setMode(button.dataset.richMode));
+    });
+    editor.querySelectorAll('[data-rich-command]').forEach(button => {
+        button.addEventListener('mousedown', event => event.preventDefault());
+        button.addEventListener('click', () => command(button.dataset.richCommand));
+    });
+    editor.querySelector('[data-rich-block]').addEventListener('change', event => {
+        command('formatBlock', event.target.value);
+    });
+
+    visual.addEventListener('input', syncVisual);
+    visual.addEventListener('paste', event => {
+        event.preventDefault();
+        command('insertText', event.clipboardData.getData('text/plain'));
+    });
+    visual.addEventListener('drop', event => event.preventDefault());
+    textarea.addEventListener('input', updateWords);
+    textarea.addEventListener('invalid', () => setMode('code', false));
+
+    editor.querySelector('[data-rich-link]').addEventListener('click', () => {
+        linkFields.hidden = !linkFields.hidden;
+        if (!linkFields.hidden) linkInput.focus();
+    });
+    editor.querySelector('[data-rich-link-apply]').addEventListener('click', () => {
+        const url = linkInput.value.trim();
+        if (!safeEditorUrl(url)) {
+            linkInput.setCustomValidity('Enter an HTTP(S) URL, site path, email, phone or page anchor.');
+            linkInput.reportValidity();
+            linkInput.setCustomValidity('');
+            return;
+        }
+        restoreSelection();
+        if (window.getSelection().isCollapsed) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.textContent = url;
+            command('insertHTML', link.outerHTML);
+        } else {
+            command('createLink', url);
+        }
+        linkFields.hidden = true;
+        linkInput.value = '';
+    });
+
+    if (mediaButton) {
+        const mediaInput = editor.querySelector('input[type="hidden"]');
+        mediaButton.addEventListener('click', () => openMediaPicker(mediaInput.id));
+        mediaInput.addEventListener('change', () => {
+            if (!mediaInput.value) return;
+            const source = new URL(mediaInput.value, editor.dataset.mediaBase).href;
+            if (safeEditorUrl(source, false)) command('insertImage', source);
+            mediaInput.value = '';
+        });
+    }
+
+    const fullscreen = editor.querySelector('[data-rich-fullscreen]');
+    const toggleScreen = () => {
+        const active = editor.classList.toggle('rich-editor-fullscreen');
+        fullscreen.setAttribute('aria-pressed', String(active));
+        const label = active ? 'Exit full screen' : 'Full screen';
+        fullscreen.title = label;
+        fullscreen.setAttribute('aria-label', label);
+        fullscreen.querySelector('[data-fullscreen-enter]').hidden = active;
+        fullscreen.querySelector('[data-fullscreen-exit]').hidden = !active;
+    };
+    fullscreen.addEventListener('click', toggleScreen);
+    editor.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && editor.classList.contains('rich-editor-fullscreen')) toggleScreen();
+    });
+});
+document.querySelectorAll('.cms-editor-layout').forEach(layout => {
+    const form = layout.closest('form');
+    let openingTab = false;
+    form.addEventListener('invalid', event => {
+        if (openingTab) return;
+        openingTab = true;
+        queueMicrotask(() => { openingTab = false; });
+        const pane = event.target.closest('.tab-pane');
+        if (!pane || pane.classList.contains('active')) return;
+        const tab = layout.querySelector('[data-bs-target="#' + pane.id + '"]');
+        if (!tab) return;
+        const focusField = () => event.target.focus();
+        tab.addEventListener('shown.bs.tab', focusField, { once: true });
+        bootstrap.Tab.getOrCreateInstance(tab).show();
+    }, true);
+});
+
+document.querySelectorAll('[data-editor-sidebar]').forEach(sidebar => {
+    const panels = [...sidebar.querySelectorAll(':scope > [data-editor-panel]')];
+    const key = 'sayo.editor.sidebar.' + sidebar.dataset.editorSidebar;
+    if (panels.length < 2) return;
+
+    try {
+        const savedOrder = JSON.parse(localStorage.getItem(key) || '[]');
+        const ordered = savedOrder.map(id => panels.find(panel => panel.dataset.editorPanel === id)).filter(Boolean);
+        ordered.concat(panels.filter(panel => !ordered.includes(panel))).forEach(panel => sidebar.append(panel));
+    } catch {
+        // The default panel order is used when storage is unavailable.
+    }
+
+    function saveOrder() {
+        try {
+            localStorage.setItem(key, JSON.stringify([...sidebar.children].map(panel => panel.dataset.editorPanel)));
+        } catch {
+            // Ordering still works for this page when storage is unavailable.
+        }
+    }
+
+    panels.forEach(panel => {
+        const header = panel.querySelector('.apex-card-header');
+        header.classList.add('editor-panel-handle');
+        header.tabIndex = 0;
+        header.setAttribute('aria-label', header.textContent.trim().replace(/\s+/g, ' ') + '. Drag to reorder.');
+        header.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
+
+        let pointer = null;
+        let startY = 0;
+        let dragging = false;
+        let dropTarget = null;
+        let dropAfter = false;
+
+        function clearDropMarker() {
+            dropTarget?.removeAttribute('data-editor-drop');
+            dropTarget = null;
+        }
+
+        header.addEventListener('pointerdown', event => {
+            if (event.button !== 0 || event.target.closest('button, a, input, select')) return;
+            pointer = event.pointerId;
+            startY = event.clientY;
+            header.setPointerCapture(pointer);
+        });
+
+        header.addEventListener('pointermove', event => {
+            if (pointer !== event.pointerId) return;
+            const distance = event.clientY - startY;
+            if (!dragging && Math.abs(distance) < 6) return;
+            dragging = true;
+            panel.classList.add('editor-panel-dragging');
+            clearDropMarker();
+
+            const siblings = [...sidebar.children];
+            const index = siblings.indexOf(panel);
+            dropAfter = distance > 0;
+            dropTarget = dropAfter
+                ? siblings.slice(index + 1).filter(item => event.clientY >= item.getBoundingClientRect().top).at(-1)
+                : siblings.slice(0, index).find(item => event.clientY <= item.getBoundingClientRect().bottom);
+            if (dropTarget) dropTarget.dataset.editorDrop = dropAfter ? 'after' : 'before';
+        });
+
+        function stop(event) {
+            if (pointer !== event.pointerId) return;
+            pointer = null;
+            const target = dropTarget;
+            clearDropMarker();
+            panel.classList.remove('editor-panel-dragging');
+            dragging = false;
+
+            if (event.type !== 'pointerup' || !target) return;
+            if (dropAfter) target.after(panel);
+            else target.before(panel);
+            saveOrder();
+        }
+
+        header.addEventListener('pointerup', stop);
+        header.addEventListener('pointercancel', stop);
+        header.addEventListener('lostpointercapture', stop);
+        header.addEventListener('keydown', event => {
+            if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+            event.preventDefault();
+            const sibling = event.key === 'ArrowUp' ? panel.previousElementSibling : panel.nextElementSibling;
+            if (!sibling) return;
+            if (event.key === 'ArrowUp') sibling.before(panel);
+            else sibling.after(panel);
+            header.focus();
+            saveOrder();
+        });
+    });
+});
