@@ -19,6 +19,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'permissions',
         'status',
         'phone',
         'website',
@@ -45,6 +46,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'notify_inquiries' => 'boolean',
             'custom_admin_colors' => 'array',
+            'permissions' => 'array',
         ];
     }
 
@@ -95,5 +97,29 @@ class User extends Authenticatable
     public function canAccessAdmin(): bool
     {
         return in_array($this->role, ['superadmin', 'admin', 'editor', 'author']) && $this->status === 'active';
+    }
+
+    public function canAccessModule(string $module): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($module === 'acf') {
+            return false;
+        }
+
+        if (!is_array($this->permissions)) {
+            return true;
+        }
+
+        if (str_contains($module, '.')) {
+            [$parent] = explode('.', $module, 2);
+            if (array_key_exists($parent, $this->permissions) && !$this->permissions[$parent]) {
+                return false;
+            }
+        }
+
+        return (bool) ($this->permissions[$module] ?? true);
     }
 }

@@ -105,6 +105,34 @@
                         </div>
                     </div>
 
+                    @if(auth()->user()?->isSuperAdmin() && !$user->isSuperAdmin())
+                        <div class="mb-4 p-3 rounded-3 border bg-light-subtle">
+                            <input type="hidden" name="permissions_present" value="1">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="fw-bold mb-0">Module Access Permissions</h6>
+                                    <small class="text-muted">Only Superadmin can grant or revoke access to specific modules for this user.</small>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                @foreach(\App\Support\ModuleManager::definitions() as $modKey => $modMeta)
+                                    @continue($modKey === 'acf')
+                                    @php
+                                        $hasAccess = is_array($user->permissions)
+                                            ? (bool) ($user->permissions[$modKey] ?? true)
+                                            : true;
+                                    @endphp
+                                    <div class="col-sm-6 col-md-4">
+                                        <label class="form-check d-flex align-items-center gap-2 p-2 rounded border bg-white mb-0" style="cursor: pointer;">
+                                            <input class="form-check-input mt-0" type="checkbox" name="permissions[{{ $modKey }}]" value="1" @checked($hasAccess)>
+                                            <span class="small fw-semibold">{{ $modMeta['label'] }}</span>
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="d-flex gap-2 pt-3 border-top">
                         <button type="submit" class="btn btn-brand px-4">Save User</button>
                         <a href="{{ route('admin.users.index') }}" class="btn btn-light border px-4">Cancel</a>

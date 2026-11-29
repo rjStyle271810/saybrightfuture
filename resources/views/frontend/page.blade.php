@@ -24,5 +24,6 @@
   </div>
 </section>
 
+@include('frontend.service-gallery', ['galleryRecord' => $page])
 @include('frontend.shared-cta')
 @endsection

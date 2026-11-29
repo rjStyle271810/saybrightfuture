@@ -2,7 +2,7 @@
     <div class="apex-card-header"><h2 class="h6 mb-0">Gallery images</h2></div>
     <div class="apex-card-body">
         <input type="hidden" name="gallery_present" value="1">
-        <div class="d-grid gap-3" data-gallery-list>
+        <div class="cms-gallery-grid" data-gallery-list>
             @foreach(old('gallery', $gallery ?? []) as $path)
                 @continue(!$path)
                 @include('admin.partials.image-field', ['fieldName' => 'gallery[]', 'fieldId' => null, 'fieldValue' => $path, 'fieldLabel' => 'Gallery image'])

@@ -13,9 +13,11 @@
         <div class="apex-card mb-4 acf-metabox" id="acf-group-{{ $group->id }}">
             <div class="apex-card-header d-flex justify-content-between align-items-center">
                 <h6 class="fw-bold m-0 text-dark">{{ $group->title }}</h6>
-                <a href="{{ route('admin.acf.edit', $group->id ?? $group) }}" target="_blank" class="btn btn-sm btn-link text-muted p-1 text-decoration-none" title="Edit Field Group ({{ $group->key }})" aria-label="Edit Field Group">
-                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                </a>
+                @if(auth()->user()?->isSuperAdmin())
+                    <a href="{{ route('admin.acf.edit', $group->id ?? $group) }}" target="_blank" class="btn btn-sm btn-link text-muted p-1 text-decoration-none" title="Edit Field Group ({{ $group->key }})" aria-label="Edit Field Group">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </a>
+                @endif
             </div>
 
             <div class="apex-card-body p-4">
@@ -325,8 +327,13 @@
                 const rows = tbody.querySelectorAll('tr[data-row]');
                 rows.forEach((r, idx) => {
                     r.setAttribute('data-row', idx);
-                    const numCell = r.querySelector('.row-num');
-                    if (numCell) numCell.textContent = idx + 1;
+                    const numVal = r.querySelector('.row-num-val');
+                    if (numVal) {
+                        numVal.textContent = idx + 1;
+                    } else {
+                        const numCell = r.querySelector('.row-num');
+                        if (numCell) numCell.textContent = idx + 1;
+                    }
                     r.querySelectorAll('input, textarea, select').forEach(input => {
                         if (input.name) {
                             input.name = input.name.replace(/\[\d+\]/, '[' + idx + ']');
@@ -337,6 +344,71 @@
                     });
                 });
             }
+
+            function acfInitRepeaterDrag(tbody) {
+                if (!tbody || tbody.dataset.dragBound) return;
+                tbody.dataset.dragBound = '1';
+
+                let draggingRow = null;
+                let pointerId = null;
+                let startY = 0;
+                let dropTarget = null;
+                let dropAfter = false;
+
+                function clearMarker() {
+                    if (dropTarget) {
+                        dropTarget.removeAttribute('data-repeater-drop');
+                        dropTarget = null;
+                    }
+                }
+
+                tbody.addEventListener('pointerdown', (e) => {
+                    const handle = e.target.closest('.acf-repeater-drag-handle');
+                    if (!handle || e.button !== 0) return;
+                    const row = handle.closest('tr[data-row]');
+                    if (!row) return;
+                    draggingRow = row;
+                    pointerId = e.pointerId;
+                    startY = e.clientY;
+                    handle.setPointerCapture(pointerId);
+                    row.classList.add('acf-repeater-row-dragging');
+                });
+
+                tbody.addEventListener('pointermove', (e) => {
+                    if (!draggingRow || e.pointerId !== pointerId) return;
+                    clearMarker();
+                    const rows = Array.from(tbody.querySelectorAll('tr[data-row]'));
+                    const idx = rows.indexOf(draggingRow);
+                    dropAfter = e.clientY > startY;
+                    dropTarget = dropAfter
+                        ? rows.slice(idx + 1).filter(r => e.clientY >= r.getBoundingClientRect().top).at(-1)
+                        : rows.slice(0, idx).find(r => e.clientY <= r.getBoundingClientRect().bottom);
+                    if (dropTarget) {
+                        dropTarget.setAttribute('data-repeater-drop', dropAfter ? 'after' : 'before');
+                    }
+                });
+
+                function finishDrag(e) {
+                    if (!draggingRow || e.pointerId !== pointerId) return;
+                    const target = dropTarget;
+                    clearMarker();
+                    draggingRow.classList.remove('acf-repeater-row-dragging');
+                    if (e.type === 'pointerup' && target && target !== draggingRow) {
+                        if (dropAfter) target.after(draggingRow);
+                        else target.before(draggingRow);
+                        acfReindexRepeaterRows(tbody);
+                        const wrapper = tbody.closest('.acf-repeater-wrapper');
+                        if (wrapper) acfSyncRepeaterUniqueSelects(wrapper);
+                    }
+                    draggingRow = null;
+                    pointerId = null;
+                }
+
+                tbody.addEventListener('pointerup', finishDrag);
+                tbody.addEventListener('pointercancel', finishDrag);
+            }
+
+            document.querySelectorAll('.acf-repeater-wrapper tbody').forEach(acfInitRepeaterDrag);
 
             window.acfInsertRepeaterRowBefore = function(btn, fieldName) {
                 const row = btn.closest('tr');
@@ -360,8 +432,26 @@
                 if (wrapper) acfSyncRepeaterUniqueSelects(wrapper);
             };
 
+            window.acfHintDoubleClickRemove = function(btn) {
+                if (!window.bootstrap || !bootstrap.Tooltip) return;
+                let tip = bootstrap.Tooltip.getInstance(btn);
+                if (!tip) {
+                    tip = new bootstrap.Tooltip(btn, {
+                        title: 'Double-click to remove row',
+                        trigger: 'manual',
+                        placement: 'left'
+                    });
+                }
+                tip.show();
+                clearTimeout(btn._acfTipTimer);
+                btn._acfTipTimer = setTimeout(() => tip.hide(), 1600);
+            };
+
             window.acfRemoveRepeaterRow = function(btn) {
-                if (!confirm('Are you sure you want to remove this row?')) return;
+                clearTimeout(btn._acfTipTimer);
+                if (window.bootstrap && bootstrap.Tooltip) {
+                    bootstrap.Tooltip.getInstance(btn)?.dispose();
+                }
                 const row = btn.closest('tr');
                 const tbody = row.closest('tbody');
                 const wrapper = tbody.closest('.acf-repeater-wrapper');

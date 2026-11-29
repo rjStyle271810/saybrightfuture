@@ -53,6 +53,8 @@
                             <option value="faqs" {{ $page->template === 'faqs' ? 'selected' : '' }}>FAQs Template</option>
                             <option value="privacy" {{ $page->template === 'privacy' ? 'selected' : '' }}>Privacy / Legal Template</option>
                             <option value="service" {{ $page->template === 'service' ? 'selected' : '' }}>Service Detail Template</option>
+                            <option value="services" {{ $page->template === 'services' ? 'selected' : '' }}>Services Listing Template</option>
+                            <option value="thank-you" {{ $page->template === 'thank-you' ? 'selected' : '' }}>Thank You Template</option>
                             <option value="default" {{ $page->template === 'default' ? 'selected' : '' }}>Standard Default Template</option>
                         </select>
                     </div>

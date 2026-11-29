@@ -759,7 +759,10 @@
                 <tbody id="repeater_tbody_{{ $field->name }}">
                     @forelse($repeaterRows as $rowIndex => $rowData)
                         <tr data-row="{{ $rowIndex }}">
-                            <td class="text-center text-muted fw-bold row-num bg-light">{{ $rowIndex + 1 }}</td>
+                            <td class="text-center text-muted fw-bold row-num bg-light acf-repeater-drag-handle" title="Drag to reorder">
+                                <span class="acf-repeater-grip" aria-hidden="true">&#8942;&#8942;</span>
+                                <span class="row-num-val">{{ $rowIndex + 1 }}</span>
+                            </td>
                             @foreach($subfields as $sub)
                                 @php
                                     $subVal = $rowData[$sub->name] ?? $sub->default_value;
@@ -781,7 +784,7 @@
                                     <button type="button" class="btn btn-sm btn-outline-success acf-repeater-action-btn" onclick="acfInsertRepeaterRowBefore(this, '{{ $field->name }}')" title="Add row before" aria-label="Add row before">
                                         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger acf-repeater-action-btn" onclick="acfRemoveRepeaterRow(this)" title="Remove row" aria-label="Remove row">
+                                    <button type="button" class="btn btn-sm btn-outline-danger acf-repeater-action-btn" onclick="acfHintDoubleClickRemove(this)" ondblclick="acfRemoveRepeaterRow(this)" title="Double-click to remove row" aria-label="Double-click to remove row">
                                         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
                                 </div>
@@ -799,15 +802,18 @@
         </div>
 
         <div class="d-flex justify-content-end">
-            <button type="button" class="btn btn-sm btn-outline-brand d-inline-flex align-items-center gap-1.5" onclick="acfAddRepeaterRow('{{ $field->name }}')">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+            <button type="button" class="btn btn-sm btn-outline-brand acf-repeater-add-btn d-inline-flex align-items-center gap-1" onclick="acfAddRepeaterRow('{{ $field->name }}')">
+                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
                 <span>Add Row</span>
             </button>
         </div>
 
         <template id="tpl_{{ $field->name }}">
             <tr data-row="__INDEX__">
-                <td class="text-center text-muted fw-bold row-num bg-light">__NUM__</td>
+                <td class="text-center text-muted fw-bold row-num bg-light acf-repeater-drag-handle" title="Drag to reorder">
+                    <span class="acf-repeater-grip" aria-hidden="true">&#8942;&#8942;</span>
+                    <span class="row-num-val">__NUM__</span>
+                </td>
                 @foreach($subfields as $sub)
                     <td class="p-2">
                         @include('admin.acf.field-control', [
@@ -824,7 +830,7 @@
                         <button type="button" class="btn btn-sm btn-outline-success acf-repeater-action-btn" onclick="acfInsertRepeaterRowBefore(this, '{{ $field->name }}')" title="Add row before" aria-label="Add row before">
                             <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger acf-repeater-action-btn" onclick="acfRemoveRepeaterRow(this)" title="Remove row" aria-label="Remove row">
+                        <button type="button" class="btn btn-sm btn-outline-danger acf-repeater-action-btn" onclick="acfHintDoubleClickRemove(this)" ondblclick="acfRemoveRepeaterRow(this)" title="Double-click to remove row" aria-label="Double-click to remove row">
                             <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>

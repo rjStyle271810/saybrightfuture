@@ -10,12 +10,26 @@ use Illuminate\Support\Str;
 
 class TermController extends Controller
 {
+    private function guardTaxonomy(?string $taxonomy): void
+    {
+        $map = [
+            'blog_category' => 'blog.categories',
+            'blog_tag' => 'blog.tags',
+            'service_category' => 'services.categories',
+            'faq_category' => 'faqs',
+        ];
+        if ($taxonomy && isset($map[$taxonomy]) && !\App\Support\ModuleManager::enabled($map[$taxonomy])) {
+            abort(404);
+        }
+    }
+
     /**
      * Display listing of terms with taxonomy filters.
      */
     public function index(Request $request, ?string $taxonomy = null)
     {
         $currentTaxonomy = $taxonomy ?? $request->query('taxonomy', 'all');
+        $this->guardTaxonomy($currentTaxonomy);
         $search = $request->query('search');
 
         $query = Term::query();
@@ -88,6 +102,7 @@ class TermController extends Controller
             'description' => 'nullable|string',
             'parent_id' => 'nullable|integer|exists:terms,id',
         ]);
+        $this->guardTaxonomy($validated['taxonomy']);
 
         $slug = Str::slug($validated['slug'] ?: $validated['name']);
         if (empty($slug)) {
@@ -95,6 +110,13 @@ class TermController extends Controller
         }
 
         $originalSlug = $slug;
+        if ($request->expectsJson()) {
+            $existing = Term::where('taxonomy', $validated['taxonomy'])->where('slug', $originalSlug)->first();
+            if ($existing) {
+                return response()->json(['success' => true, 'term' => $existing, 'created' => false]);
+            }
+        }
+
         $counter = 1;
         while (Term::where('taxonomy', $validated['taxonomy'])->where('slug', $slug)->exists()) {
             $slug = $originalSlug . '-' . $counter++;
@@ -110,6 +132,10 @@ class TermController extends Controller
                 $request->input('acf_present', []),
                 'taxonomy'
             );
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'term' => $term, 'created' => true]);
         }
 
         return redirect()->route('admin.terms.taxonomy', $term->taxonomy)
@@ -162,6 +188,7 @@ class TermController extends Controller
             'description' => 'nullable|string',
             'parent_id' => 'nullable|integer|exists:terms,id',
         ]);
+        $this->guardTaxonomy($validated['taxonomy']);
 
         $slug = Str::slug($validated['slug'] ?: $validated['name']);
         if (empty($slug)) {

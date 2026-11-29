@@ -38,15 +38,12 @@ class AppServiceProvider extends ServiceProvider
             }
 
             try {
-                if (Schema::hasTable('acf_field_values')) {
-                    $options = \App\Models\AcfFieldValue::where('entity_type', 'option')
-                        ->where('entity_id', 0)
-                        ->get()
-                        ->mapWithKeys(fn ($rec) => [$rec->field_name => $rec->formatted_value])
-                        ->all();
-                } else {
-                    $options = [];
-                }
+                $options = \App\Models\AcfFieldValue::with('field')
+                    ->where('entity_type', 'option')
+                    ->where('entity_id', 0)
+                    ->get()
+                    ->mapWithKeys(fn ($rec) => [$rec->field_name => $rec->formatted_value])
+                    ->all();
             } catch (\Throwable $e) {
                 $options = [];
             }
@@ -62,24 +59,17 @@ class AppServiceProvider extends ServiceProvider
         // Share active navigation menus with all frontend views
         View::composer('frontend.layout', function ($view) {
             try {
-                if (Schema::hasTable('menus')) {
-                    $headerMenu = Menu::where('location', 'header')
-                        ->where('is_active', true)
-                        ->with('items')
-                        ->first();
+                $menus = Menu::whereIn('location', ['header', 'footer_quick', 'footer_services'])
+                    ->where('is_active', true)
+                    ->with(['items.page', 'items.service'])
+                    ->get()
+                    ->keyBy('location');
 
-                    $footerQuickMenu = Menu::where('location', 'footer_quick')
-                        ->where('is_active', true)
-                        ->with(['items'])
-                        ->first();
+                $headerMenu = $menus->get('header');
+                $footerQuickMenu = $menus->get('footer_quick');
+                $footerServicesMenu = $menus->get('footer_services');
 
-                    $footerServicesMenu = Menu::where('location', 'footer_services')
-                        ->where('is_active', true)
-                        ->with(['items'])
-                        ->first();
-
-                    $view->with(compact('headerMenu', 'footerQuickMenu', 'footerServicesMenu'));
-                }
+                $view->with(compact('headerMenu', 'footerQuickMenu', 'footerServicesMenu'));
             } catch (\Throwable $e) {
                 // Fallback gracefully if database is unreachable
             }
@@ -97,13 +87,13 @@ class AppServiceProvider extends ServiceProvider
             ? (Str::startsWith($path, ['http://', 'https://']) ? $path : asset($path))
             : null;
 
-        $setting = function (string $key): ?string {
-            try {
-                return Schema::hasTable('settings') ? Setting::get($key) : null;
-            } catch (\Throwable $e) {
-                return null;
-            }
-        };
+        $settingsMap = [];
+        try {
+            $settingsMap = Setting::pluck('value', 'key')->all();
+        } catch (\Throwable $e) {
+            $settingsMap = [];
+        }
+        $setting = fn (string $key): ?string => $settingsMap[$key] ?? null;
 
         $phone = !empty($company['phone_number'])
             ? $company['phone_number']

@@ -1,9 +1,13 @@
 @extends('frontend.layout')
 @section('content')
-<section class="page-intro section">
+@php
+    $bannerImg = $article->banner_image ?: option_field('common_banner');
+    $bannerImgUrl = $bannerImg ? (\Illuminate\Support\Str::startsWith($bannerImg, ['http://', 'https://']) ? $bannerImg : asset($bannerImg)) : null;
+@endphp
+<section class="page-intro section{{ !empty($bannerImgUrl) ? ' has-banner-image' : '' }}"@if(!empty($bannerImgUrl)) style="background-image: url('{{ $bannerImgUrl }}');"@endif>
     <div class="wrap stack">
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a><span>/</span><a href="{{ route('blog.index') }}">Blog</a></nav>
-        <p class="eyebrow">{{ implode(', ', $article->categoryNames()) }}</p>
+        @if(\App\Support\ModuleManager::enabled('blog.categories'))<p class="eyebrow">{{ implode(', ', $article->categoryNames()) }}</p>@endif
         <h1>{{ $article->title }}</h1>
         @if($article->excerpt)<p>{{ $article->excerpt }}</p>@endif
         <p>
@@ -25,4 +29,5 @@
         @endif
     </div>
 </article>
+@include('frontend.service-gallery', ['galleryRecord' => $article])
 @endsection

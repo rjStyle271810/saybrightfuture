@@ -12,12 +12,20 @@ if (!function_exists('get_field')) {
     {
         // 1. If requesting global site option (WordPress ACF: get_field('field', 'option'))
         if ($entity === 'option' || $entity === 'options') {
-            $optionRecord = AcfFieldValue::where('entity_type', 'option')
-                ->where('entity_id', 0)
-                ->where('field_name', $fieldName)
-                ->first();
-            if ($optionRecord && $optionRecord->formatted_value !== null) {
-                return $optionRecord->formatted_value;
+            $cachedOptions = request()->attributes->get('sbf_site_options');
+            if (is_array($cachedOptions) && array_key_exists($fieldName, $cachedOptions)) {
+                if ($cachedOptions[$fieldName] !== null) {
+                    return $cachedOptions[$fieldName];
+                }
+            } else {
+                $optionRecord = AcfFieldValue::with('field')
+                    ->where('entity_type', 'option')
+                    ->where('entity_id', 0)
+                    ->where('field_name', $fieldName)
+                    ->first();
+                if ($optionRecord && $optionRecord->formatted_value !== null) {
+                    return $optionRecord->formatted_value;
+                }
             }
 
             $settingVal = Setting::get($fieldName);
@@ -39,9 +47,7 @@ if (!function_exists('get_field')) {
         // 2. If entity is provided
         if (is_object($entity) && method_exists($entity, 'get_field')) {
             $val = $entity->get_field($fieldName);
-            if ($val !== null) {
-                return $val;
-            }
+            return $val !== null ? $val : $default;
         }
 
         // 3. If no entity provided, check current view shared page/entity

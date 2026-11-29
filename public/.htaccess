@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Redirect direct browser access to /saybrightfuture/public/... back to /saybrightfuture/...
+    RewriteCond %{THE_REQUEST} \s/+saybrightfuture/public(/[^\s?]*)? [NC]
+    RewriteRule ^ /saybrightfuture%1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

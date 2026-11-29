@@ -2124,6 +2124,97 @@ input.form-control-lg:not([type="color"]),
     gap: 1rem;
 }
 
+.cms-editor-layout > * {
+    min-width: 0;
+}
+
+.acf-repeater-wrapper {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.acf-repeater-wrapper .table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.acf-repeater-wrapper th,
+.acf-repeater-wrapper td {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.acf-repeater-wrapper .form-control,
+.acf-repeater-wrapper .form-select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.cms-post-drag-handle {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    opacity: .55;
+}
+
+.cms-post-drag-handle:hover {
+    opacity: 1;
+    color: var(--brand-ink, #143e38) !important;
+}
+
+.cms-post-row-dragging {
+    opacity: .65;
+    background: rgba(20, 62, 56, 0.05);
+}
+
+tr[data-cms-drop="before"] {
+    box-shadow: inset 0 3px 0 var(--brand-ink, #143e38);
+}
+
+tr[data-cms-drop="after"] {
+    box-shadow: inset 0 -3px 0 var(--brand-ink, #143e38);
+}
+
+@media (min-width: 1330px) {
+    .admin-main,
+    .apex-content,
+    .apex-card {
+        max-width: 100%;
+    }
+
+    .apex-table-container {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .table.apex-table {
+        width: 100%;
+    }
+}
+
+.cms-post-table th,
+.cms-post-table td {
+    padding: .6rem .45rem;
+    vertical-align: middle;
+}
+
+.cms-post-table .cms-col-title {
+    min-width: 13.5rem;
+}
+
+.cms-sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.cms-sort-link:hover {
+    color: var(--brand-ink, #143e38);
+}
+
 .cms-image-preview {
     width: 100%;
     max-height: 10rem;
@@ -2498,7 +2589,52 @@ input.form-control-lg:not([type="color"]),
     cursor: grab;
     touch-action: none;
     user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: .5rem;
+}
+
+.editor-panel-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.editor-panel-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted, #64748b);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.editor-panel-btn:hover:not(:disabled) {
+    background: rgba(20, 62, 56, 0.08);
+    color: var(--brand-ink, #143e38);
+    border-color: rgba(20, 62, 56, 0.14);
+}
+
+.editor-panel-btn:disabled {
+    opacity: .32;
+    cursor: not-allowed;
+}
+
+.is-collapsed .editor-panel-btn[data-toggle="collapse"] svg,
+.is-collapsed .editor-panel-btn[data-toggle="collapse"] i {
+    transform: rotate(-90deg);
+}
+
+.is-collapsed .apex-card-header {
+    border-bottom: 0 !important;
 }
 
 .editor-panel-dragging .editor-panel-handle {
@@ -2594,27 +2730,65 @@ input.form-control-lg:not([type="color"]),
 
 .cms-image-cross {
     position: absolute;
-    inset: .5rem .5rem auto auto;
+    inset: .35rem .35rem auto auto;
     display: grid;
     place-items: center;
-    width: 1.85rem;
-    height: 1.85rem;
+    width: 1.45rem;
+    height: 1.45rem;
     padding: 0;
     border: 1px solid #d4d2da;
     border-radius: 50%;
     background: #fff;
     color: #222;
     line-height: 1;
-    font-size: 1.15rem;
+    font-size: .95rem;
     box-shadow: 0 1px 5px rgb(0 0 0 / 25%);
+}
+
+.cms-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+@media (max-width: 575.98px) {
+    .cms-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.cms-gallery-grid .cms-image-preview-button img {
+    aspect-ratio: 1 / 1;
+    height: auto;
+    max-height: none;
+    object-fit: cover;
+    border-radius: .45rem;
+    border: 1px solid rgba(20, 62, 56, 0.12);
+}
+
+.cms-gallery-grid .cms-image-cross {
+    inset: .25rem .25rem auto auto;
+    width: 1.2rem;
+    height: 1.2rem;
+    font-size: .78rem;
+}
+
+.cms-gallery-grid .cms-image-remove-text {
+    display: none;
 }
 
 .cms-image-remove-text {
     padding: .25rem 0 0;
     border: 0;
     background: transparent;
-    color: var(--admin-link-color);
+    color: #dc3545;
     font-size: .78rem;
+    font-weight: 600;
+}
+
+.cms-image-remove-text:hover {
+    color: #b02a37;
+    text-decoration: underline;
 }
 
 .cms-image-field {
@@ -2709,8 +2883,8 @@ input.form-control-lg:not([type="color"]),
 
 
 .acf-repeater-action-btn {
-    width: 28px;
-    height: 28px;
+    width: 20px;
+    height: 20px;
     padding: 0;
     border-radius: 50%;
     display: inline-flex;
@@ -2718,6 +2892,54 @@ input.form-control-lg:not([type="color"]),
     justify-content: center;
     line-height: 1;
     flex-shrink: 0;
+}
+
+.acf-repeater-action-btn svg {
+    width: 10px;
+    height: 10px;
+}
+
+.acf-repeater-add-btn {
+    padding: 0.22rem 0.55rem !important;
+    font-size: 0.74rem !important;
+    line-height: 1.25 !important;
+}
+
+.acf-repeater-add-btn svg {
+    width: 11px;
+    height: 11px;
+}
+
+.acf-repeater-drag-handle {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    white-space: nowrap;
+}
+
+.acf-repeater-drag-handle:active {
+    cursor: grabbing;
+}
+
+.acf-repeater-grip {
+    display: inline-block;
+    margin-right: 2px;
+    opacity: .45;
+    font-size: 0.75rem;
+    letter-spacing: -1px;
+}
+
+.acf-repeater-row-dragging {
+    opacity: .65;
+    background: rgba(20, 62, 56, 0.05);
+}
+
+tr[data-repeater-drop="before"] {
+    box-shadow: inset 0 3px 0 var(--brand-ink, #143e38);
+}
+
+tr[data-repeater-drop="after"] {
+    box-shadow: inset 0 -3px 0 var(--brand-ink, #143e38);
 }
 
 /* Responsive Font Scaling Only for Laptop Screens (< 1400px) */

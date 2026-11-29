@@ -116,7 +116,9 @@
       @foreach($services as $service)
         <article class="service-card" data-reveal>
           <div class="service-photo">
-            <img src="{{ asset($service->image ?? 'frontend/assets/images/accommodation.jpg') }}" alt="{{ $service->title }}" loading="lazy" decoding="async">
+            @if(filled($service->image))
+              <img src="{{ asset($service->image) }}" alt="{{ $service->title }}" loading="lazy" decoding="async">
+            @endif
           </div>
           <div class="service-content">
             <span class="service-icon">

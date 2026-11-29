@@ -47,6 +47,7 @@ if (menuTree) {
     const parentOf = item => item.parentElement.closest('.menu-builder-item');
     const childList = item => item.querySelector(':scope > .menu-builder-list');
     const inputFor = item => item.querySelector(':scope > .menu-item-fields .menu-label-input');
+    const classInputFor = item => item.querySelector(':scope > .menu-item-fields .menu-class-input');
     let dragging = null;
     let startX = 0;
     let dropTarget = null;
@@ -126,15 +127,27 @@ if (menuTree) {
         event.dataTransfer.effectAllowed = 'move';
     });
 
+    function findRowAtY(clientY) {
+        const rows = [...menuTree.querySelectorAll('.menu-builder-row')];
+        for (const r of rows) {
+            const rect = r.getBoundingClientRect();
+            if (clientY >= rect.top - 4 && clientY <= rect.bottom + 4) {
+                return r;
+            }
+        }
+        return null;
+    }
+
     menuTree.addEventListener('dragover', event => {
         clearDropTarget();
-        const row = event.target.closest('.menu-builder-row');
-        if (!dragging || !row) return;
+        if (!dragging) return;
+        const row = event.target.closest('.menu-builder-row') || findRowAtY(event.clientY);
+        if (!row) return;
         const target = row.closest('.menu-builder-item');
         const distance = event.clientX - startX;
         const prevSibling = dragging.previousElementSibling;
         const indentSelf = target === dragging && distance >= 28 && prevSibling && prevSibling.classList.contains('menu-builder-item');
-        const outdentSelf = target === dragging && distance <= -28 && parentOf(target);
+        const outdentSelf = distance <= -28 && Boolean(parentOf(dragging)) && (target === dragging || dragging.contains(target) || target === parentOf(dragging));
         if (dragging.contains(target) && !indentSelf && !outdentSelf) return;
 
         event.preventDefault();
@@ -161,8 +174,9 @@ if (menuTree) {
             childList(dragging.previousElementSibling).append(dragging);
         } else if (position === 'inside') {
             childList(target).append(dragging);
-        } else if (position === 'out' && parentOf(target)) {
-            parentOf(target).after(dragging);
+        } else if (position === 'out') {
+            const parent = parentOf(dragging) || parentOf(target);
+            if (parent) parent.after(dragging);
         } else if (position === 'before') {
             target.before(dragging);
         } else if (position === 'after') {
@@ -183,6 +197,7 @@ if (menuTree) {
             id: Number(item.dataset.id),
             parent_id: parentOf(item) ? Number(parentOf(item).dataset.id) : null,
             title: inputFor(item).value.trim(),
+            css_class: classInputFor(item)?.value.trim() || null,
         })));
     });
 

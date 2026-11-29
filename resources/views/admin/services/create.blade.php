@@ -49,9 +49,15 @@
                     
                 </div>
             </div>
-            @include('admin.partials.cms-image', ['imageField' => 'image', 'imageValue' => null, 'imageLabel' => 'Featured image'])
-            @include('admin.partials.cms-image', ['imageField' => 'banner_image', 'imageValue' => $service->banner_image ?? null, 'imageLabel' => 'Banner image'])
-            @include('admin.partials.cms-gallery', ['gallery' => $service->gallery ?? []])
+            @if(\App\Support\ModuleManager::enabled('services.categories'))
+                @include('admin.partials.service-categories-box', ['record' => null])
+            @endif
+            @if(\App\Support\ModuleManager::enabled('services.featured_image'))
+                @include('admin.partials.cms-image', ['imageField' => 'image', 'imageValue' => null, 'imageLabel' => 'Featured image'])
+            @endif
+            @if(\App\Support\ModuleManager::enabled('services.banner_image'))
+                @include('admin.partials.cms-image', ['imageField' => 'banner_image', 'imageValue' => $service->banner_image ?? null, 'imageLabel' => 'Banner image'])
+            @endif
         </aside>
     </div>
 </form>

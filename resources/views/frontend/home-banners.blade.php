@@ -1,19 +1,20 @@
 @if($banners->isNotEmpty())
     @php
         $hasSlider = $banners->count() > 1;
+        $firstBanner = $banners->first();
+        $firstBannerImage = $firstBanner?->image ?: ($firstBanner ? get_field('banner_image', $firstBanner) : null);
     @endphp
-    @if($hasSlider)
-        @push('styles')
+    @push('styles')
+        @if(!empty($firstBannerImage))
+            <link rel="preload" as="image" href="{{ asset($firstBannerImage) }}" fetchpriority="high">
+        @endif
+        @if($hasSlider)
             <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}" media="print" onload="this.media='all'">
-            <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/fontawesome.min.css') }}" media="print" onload="this.media='all'">
-            <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/solid.min.css') }}" media="print" onload="this.media='all'">
             <noscript>
                 <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
-                <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/fontawesome.min.css') }}">
-                <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/solid.min.css') }}">
             </noscript>
-        @endpush
-    @endif
+        @endif
+    @endpush
     <section class="hero home-banner" aria-label="Homepage banner" @if($hasSlider) data-home-slider @endif>
         @if($hasSlider)<div class="swiper" data-banner-viewport><div class="swiper-wrapper">@endif
         @foreach($banners as $banner)
@@ -54,21 +55,27 @@
                     @if($imageCaption)
                         <figcaption>{{ $imageCaption }}</figcaption>
                     @endif
+                    @if(filled($banner->image))
                     <picture>
                         @if($banner->mobile_image)
                             <source media="(max-width: 700px)" srcset="{{ asset($banner->mobile_image) }}">
                         @endif
-                        <img src="{{ asset($banner->image ?: 'frontend/assets/images/hero.jpg') }}" alt="{{ $bannerImages->has($banner->image) ? ($bannerImages->get($banner->image)->alt_text ?? '') : ($banner->image_alt ?? '') }}"
+                        <img src="{{ asset($banner->image) }}" alt="{{ $bannerImages->has($banner->image) ? ($bannerImages->get($banner->image)->alt_text ?? '') : ($banner->image_alt ?? '') }}"
                              @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                     </picture>
+                    @endif
                 </figure>
             </div>
             @if($hasSlider)</div>@endif
         @endforeach
         @if($hasSlider)
             </div></div>
-            <button class="home-banner-arrow home-banner-arrow--prev" type="button" data-banner-prev aria-label="Previous banner" title="Previous banner"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-            <button class="home-banner-arrow home-banner-arrow--next" type="button" data-banner-next aria-label="Next banner" title="Next banner"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            <button class="home-banner-arrow home-banner-arrow--prev" type="button" data-banner-prev aria-label="Previous banner" title="Previous banner">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button class="home-banner-arrow home-banner-arrow--next" type="button" data-banner-next aria-label="Next banner" title="Next banner">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
             <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}" defer></script>
             <script src="{{ asset('frontend/assets/js/home-banner.js') }}?v={{ filemtime(public_path('frontend/assets/js/home-banner.js')) }}" defer></script>
         @endif

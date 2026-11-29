@@ -186,7 +186,8 @@ document.querySelectorAll('.cms-editor-layout').forEach(layout => {
 document.querySelectorAll('[data-editor-sidebar]').forEach(sidebar => {
     const panels = [...sidebar.querySelectorAll(':scope > [data-editor-panel]')];
     const key = 'sayo.editor.sidebar.' + sidebar.dataset.editorSidebar;
-    if (panels.length < 2) return;
+    const collapseKey = 'sayo.editor.collapsed.' + sidebar.dataset.editorSidebar;
+    if (panels.length < 1) return;
 
     try {
         const savedOrder = JSON.parse(localStorage.getItem(key) || '[]');
@@ -196,20 +197,103 @@ document.querySelectorAll('[data-editor-sidebar]').forEach(sidebar => {
         // The default panel order is used when storage is unavailable.
     }
 
+    let collapsedSet = new Set();
+    try {
+        collapsedSet = new Set(JSON.parse(localStorage.getItem(collapseKey) || '[]'));
+    } catch {
+        collapsedSet = new Set();
+    }
+
     function saveOrder() {
         try {
             localStorage.setItem(key, JSON.stringify([...sidebar.children].map(panel => panel.dataset.editorPanel)));
         } catch {
             // Ordering still works for this page when storage is unavailable.
         }
+        syncMoveButtons();
+    }
+
+    function saveCollapsed() {
+        try {
+            localStorage.setItem(collapseKey, JSON.stringify([...collapsedSet]));
+        } catch {
+            // Collapse state still works for this session when storage is unavailable.
+        }
+    }
+
+    function syncMoveButtons() {
+        const current = [...sidebar.querySelectorAll(':scope > [data-editor-panel]')];
+        current.forEach((panel, idx) => {
+            const upBtn = panel.querySelector('.editor-panel-btn[data-move="up"]');
+            const downBtn = panel.querySelector('.editor-panel-btn[data-move="down"]');
+            if (upBtn) upBtn.disabled = idx === 0;
+            if (downBtn) downBtn.disabled = idx === current.length - 1;
+        });
     }
 
     panels.forEach(panel => {
         const header = panel.querySelector('.apex-card-header');
+        const body = panel.querySelector(':scope > .apex-card-body');
+        if (!header) return;
+
         header.classList.add('editor-panel-handle');
         header.tabIndex = 0;
         header.setAttribute('aria-label', header.textContent.trim().replace(/\s+/g, ' ') + '. Drag to reorder.');
         header.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown');
+
+        // Remove legacy tiny triangle spans if present
+        header.querySelectorAll('span[title="Drag to reorder"]').forEach(el => el.remove());
+
+        if (!header.querySelector('.editor-panel-controls')) {
+            const controls = document.createElement('div');
+            controls.className = 'editor-panel-controls';
+            controls.innerHTML = `
+                <button type="button" class="editor-panel-btn" data-move="up" title="Move up" aria-label="Move box up">
+                    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="editor-panel-btn" data-move="down" title="Move down" aria-label="Move box down">
+                    <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="editor-panel-btn" data-toggle="collapse" title="Toggle panel" aria-label="Toggle box" aria-expanded="true">
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+            `;
+            header.append(controls);
+
+            const panelId = panel.dataset.editorPanel;
+            const toggleBtn = controls.querySelector('[data-toggle="collapse"]');
+            const applyCollapsed = (isCollapsed) => {
+                if (body) body.hidden = isCollapsed;
+                panel.classList.toggle('is-collapsed', isCollapsed);
+                toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+            };
+
+            if (panelId && collapsedSet.has(panelId)) {
+                applyCollapsed(true);
+            }
+
+            controls.addEventListener('click', event => {
+                const btn = event.target.closest('button');
+                if (!btn) return;
+                event.stopPropagation();
+
+                if (btn.dataset.move === 'up' && panel.previousElementSibling) {
+                    panel.previousElementSibling.before(panel);
+                    saveOrder();
+                } else if (btn.dataset.move === 'down' && panel.nextElementSibling) {
+                    panel.nextElementSibling.after(panel);
+                    saveOrder();
+                } else if (btn.dataset.toggle === 'collapse') {
+                    const nextState = !panel.classList.contains('is-collapsed');
+                    applyCollapsed(nextState);
+                    if (panelId) {
+                        if (nextState) collapsedSet.add(panelId);
+                        else collapsedSet.delete(panelId);
+                        saveCollapsed();
+                    }
+                }
+            });
+        }
 
         let pointer = null;
         let startY = 0;
@@ -274,4 +358,6 @@ document.querySelectorAll('[data-editor-sidebar]').forEach(sidebar => {
             saveOrder();
         });
     });
+
+    syncMoveButtons();
 });

@@ -27,8 +27,7 @@
       };
       $socialImage = $imageUrl($seoRecord?->og_image)
           ?? $imageUrl($service->image ?? null)
-          ?? $imageUrl(is_string($defaultOgImage) ? $defaultOgImage : null)
-          ?? asset('frontend/assets/images/hero.jpg');
+          ?? $imageUrl(is_string($defaultOgImage) ? $defaultOgImage : null);
       $faviconUrl = $site_brand['favicon_url'] ?? asset('frontend/assets/images/sayo.svg');
       $faviconType = Str::endsWith(strtolower($faviconUrl), '.svg')
           ? 'image/svg+xml'
@@ -46,14 +45,15 @@
   <meta property="og:title" content="{{ $socialTitle }}">
   <meta property="og:description" content="{{ $socialDescription }}">
   <meta property="og:url" content="{{ $canonicalUrl }}">
-  <meta property="og:image" content="{{ $socialImage }}">
-  @if($socialImage === asset('frontend/assets/images/hero.jpg'))
-    <meta property="og:image:alt" content="A support worker greets an older woman at home">
+  @if($socialImage)
+    <meta property="og:image" content="{{ $socialImage }}">
   @endif
   <meta name="twitter:card" content="{{ $seoRecord?->twitter_card ?: $defaultTwitterCard }}">
   <meta name="twitter:title" content="{{ $seoRecord?->twitter_title ?: $socialTitle }}">
   <meta name="twitter:description" content="{{ $seoRecord?->twitter_description ?: $socialDescription }}">
-  <meta name="twitter:image" content="{{ $imageUrl($seoRecord?->twitter_image) ?? $socialImage }}">
+  @if($imageUrl($seoRecord?->twitter_image) ?? $socialImage)
+    <meta name="twitter:image" content="{{ $imageUrl($seoRecord?->twitter_image) ?? $socialImage }}">
+  @endif
   <meta name="theme-color" content="#143e38">
   
   <link rel="icon" href="{{ $faviconUrl }}" type="{{ $faviconType }}">

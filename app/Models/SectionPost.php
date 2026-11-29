@@ -12,7 +12,7 @@ class SectionPost extends Model
     use HasCustomFields, HasPublicationSchedule, SoftDeletes;
 
     protected $fillable = [
-        'kind', 'title', 'eyebrow', 'content', 'image', 'button_label', 'button_url',
+        'kind', 'title', 'eyebrow', 'content', 'image', 'banner_image', 'button_label', 'button_url',
         'sort_order', 'status', 'is_trending', 'published_at', 'author_id', 'slug', 'excerpt', 'categories', 'tags',
         'image_alt', 'highlight_text', 'mobile_image', 'caption', 'secondary_label', 'secondary_url',
     ];

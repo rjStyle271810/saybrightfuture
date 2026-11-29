@@ -1,12 +1,16 @@
 @extends('frontend.layout')
 
 @section('content')
-<section class="page-intro section">
+@php
+    $bannerImg = $service?->banner_image ?: option_field('common_banner');
+    $bannerImgUrl = $bannerImg ? (\Illuminate\Support\Str::startsWith($bannerImg, ['http://', 'https://']) ? $bannerImg : asset($bannerImg)) : null;
+@endphp
+<section class="page-intro section{{ !empty($bannerImgUrl) ? ' has-banner-image' : '' }}"@if(!empty($bannerImgUrl)) style="background-image: url('{{ $bannerImgUrl }}');"@endif>
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">Cleaning Services</span>
+      <span aria-current="page">{{ $service->title ?? 'Cleaning Services' }}</span>
     </nav>
     <div class="stack">
       <h1>{{ $service->title ?? 'Cleaning Services' }}</h1>
@@ -18,7 +22,9 @@
 <section class="section">
   <div class="split wrap">
     <div class="interior-photo">
-      <img src="{{ asset($service?->banner_image ?: ($service?->image ?: 'frontend/assets/images/cleaning.jpg')) }}" alt="A woman wipes a kitchen counter with a cloth and spray bottle" fetchpriority="high">
+      @if(filled($service?->image))
+        <img src="{{ asset($service->image) }}" alt="{{ $service?->title ?? 'Cleaning Services' }}" fetchpriority="high">
+      @endif
     </div>
     <div class="stack prose">
       <h2>Cleaning for the spaces you use every day.</h2>

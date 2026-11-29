@@ -23,8 +23,10 @@ class SectionPostController extends Controller
         if ($request->filled('per_page')) {
             session(["admin_per_page.{$kind}" => max(5, min(100, (int) $request->query('per_page')))]);
         }
+        $sort = $request->query('sort');
+        $dir = strtolower((string) $request->query('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
         $perPage = (int) session("admin_per_page.{$kind}", 20);
-        $posts = SectionPost::where('kind', $kind)
+        $postsQuery = SectionPost::where('kind', $kind)
             ->when($status === 'trash', fn ($query) => $query->onlyTrashed())
             ->when($status === 'scheduled', fn ($query) => $query->scheduled())
             ->when($status === 'published', fn ($query) => $query->where('status', 'published')->publicationDue())
@@ -37,7 +39,17 @@ class SectionPostController extends Controller
                         ->orWhereJsonContains('tags', strtolower($tag));
                 });
             })
-            ->with('author')->orderBy('sort_order')->orderBy('id')->paginate($perPage)->withQueryString();
+            ->with('author');
+
+        if ($sort === 'title') {
+            $postsQuery->orderBy('title', $dir);
+        } elseif ($sort === 'date') {
+            $postsQuery->orderBy('created_at', $dir);
+        } else {
+            $postsQuery->orderBy('sort_order')->orderBy('id');
+        }
+
+        $posts = $postsQuery->paginate($perPage)->withQueryString();
 
         return view('admin.section-posts.index', compact('kind', 'status', 'posts', 'category', 'tag', 'perPage'));
     }
@@ -240,6 +252,7 @@ class SectionPostController extends Controller
             'eyebrow' => 'nullable|string|max:255',
             'content' => 'nullable|string|max:20000',
             'image' => 'nullable|string|max:255',
+            'banner_image' => 'nullable|string|max:255',
             'status' => 'required|in:draft,published',
             'published_at' => 'nullable|date_format:Y-m-d\TH:i',
             'sort_order' => 'required|integer|min:0|max:99999',

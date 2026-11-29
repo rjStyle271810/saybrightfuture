@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Models\Page;
+use App\Models\SectionPost;
 use App\Models\Service;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ContentPermalink
@@ -11,6 +13,11 @@ class ContentPermalink
     public static function url(Page|Service $record): string
     {
         if ($record instanceof Service) {
+            $slug = self::editableSlug($record) ?: $record->slug;
+            if (ModuleManager::enabled('services.categories') && filled($record->category)) {
+                return route('services.show.categorized', [Str::slug($record->category), $slug]);
+            }
+
             return $record->slug === 'cleaning-services'
                 ? route('services.cleaning') : route('services.show', $record->slug);
         }
@@ -25,7 +32,35 @@ class ContentPermalink
 
     public static function prefix(Page|Service $record): string
     {
-        return rtrim(url($record instanceof Service ? 'services' : '/'), '/').'/';
+        if ($record instanceof Service) {
+            if (ModuleManager::enabled('services.categories') && filled($record->category)) {
+                return rtrim(url('services/' . Str::slug($record->category)), '/') . '/';
+            }
+
+            return rtrim(url('services'), '/') . '/';
+        }
+
+        return rtrim(url('/'), '/') . '/';
+    }
+
+    public static function blogUrl(SectionPost $post): string
+    {
+        $cats = $post->categoryNames();
+        if (ModuleManager::enabled('blog.categories') && !empty($cats)) {
+            return route('blog.show.categorized', [Str::slug((string) reset($cats)), $post->slug]);
+        }
+
+        return route('blog.show', $post->slug);
+    }
+
+    public static function blogPrefix(SectionPost $post): string
+    {
+        $cats = $post->categoryNames();
+        if (ModuleManager::enabled('blog.categories') && !empty($cats)) {
+            return rtrim(url('blog/' . Str::slug((string) reset($cats))), '/') . '/';
+        }
+
+        return rtrim(url('blog'), '/') . '/';
     }
 
     public static function editableSlug(Page|Service $record): ?string

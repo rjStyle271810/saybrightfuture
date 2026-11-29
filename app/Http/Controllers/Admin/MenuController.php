@@ -69,6 +69,7 @@ class MenuController extends Controller
                 'items.*.id' => ['required', 'integer', 'distinct'],
                 'items.*.parent_id' => ['present', 'nullable', 'integer'],
                 'items.*.title' => ['sometimes', 'required', 'string', 'max:255'],
+                'items.*.css_class' => ['nullable', 'string', 'max:255'],
             ])->validate()['items']
             : null;
 
@@ -244,10 +245,14 @@ class MenuController extends Controller
             $parent = $node['parent_id'];
             $group = $parent ?? 0;
             $orders[$group] = ($orders[$group] ?? 0) + 1;
+            $cssClass = isset($node['css_class'])
+                ? trim((string) preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9_\- ]/', '', (string) $node['css_class'])))
+                : null;
             $item->update([
                 'parent_id' => $parent,
                 'sort_order' => $orders[$group],
                 'title' => isset($node['title']) ? trim($node['title']) : $item->title,
+                'css_class' => $cssClass !== '' ? $cssClass : null,
             ]);
         }
     }

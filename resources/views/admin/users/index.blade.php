@@ -4,25 +4,67 @@
 @section('page-title', 'Users & RBAC Roles')
 
 @section('content')
+@php
+    $activeSort = $sort ?? request()->query('sort', '');
+    $activeDir = $dir ?? (strtolower((string) request()->query('dir', 'asc')) === 'desc' ? 'desc' : 'asc');
+    $userSortUrl = function (string $col) use ($activeSort, $activeDir) {
+        $nextDir = ($activeSort === $col && $activeDir === 'asc') ? 'desc' : 'asc';
+        return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir, 'page' => null]);
+    };
+    $userSortIcon = function (string $col) use ($activeSort, $activeDir) {
+        if ($activeSort !== $col) return 'fa-sort text-muted opacity-50';
+        return $activeDir === 'asc' ? 'fa-sort-up text-brand' : 'fa-sort-down text-brand';
+    };
+@endphp
 <div class="apex-card">
-    <div class="apex-card-header d-flex justify-content-between align-items-center">
+    <div class="apex-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h6 class="fw-bold m-0">System Users &amp; Permissions</h6>
             <small class="text-muted">Manage system administrators, editors, authors and subscribers</small>
         </div>
-        <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-brand px-3">
-            + Add New User
-        </a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <form method="GET" action="{{ route('admin.users.index') }}" class="d-inline-flex align-items-center gap-2">
+                @foreach(request()->except(['role', 'page']) as $qKey => $qVal)
+                    @if(is_scalar($qVal))
+                        <input type="hidden" name="{{ $qKey }}" value="{{ $qVal }}">
+                    @endif
+                @endforeach
+                <select name="role" class="form-select form-select-sm" style="width: 160px;" aria-label="Filter by role" onchange="this.form.submit()">
+                    <option value="">All Roles</option>
+                    @foreach(['superadmin' => 'Superadmin', 'admin' => 'Admin', 'editor' => 'Editor', 'author' => 'Author', 'subscriber' => 'Subscriber'] as $rVal => $rLabel)
+                        <option value="{{ $rVal }}" @selected(($role ?? '') === $rVal)>{{ $rLabel }}</option>
+                    @endforeach
+                </select>
+            </form>
+            <a href="{{ route('admin.users.create') }}" class="btn btn-sm btn-brand px-3">
+                + Add New User
+            </a>
+        </div>
     </div>
-    <div class="apex-table-wrapper">
+    <div class="apex-table-container">
         <table class="table apex-table">
             <thead>
                 <tr>
-                    <th>Name</th>
+                    <th>
+                        <a href="{{ $userSortUrl('name') }}" class="cms-sort-link">
+                            <span>Name</span>
+                            <i class="fa-solid {{ $userSortIcon('name') }}" aria-hidden="true"></i>
+                        </a>
+                    </th>
                     <th>Email Address</th>
-                    <th>Assigned Role</th>
+                    <th>
+                        <a href="{{ $userSortUrl('role') }}" class="cms-sort-link">
+                            <span>Assigned Role</span>
+                            <i class="fa-solid {{ $userSortIcon('role') }}" aria-hidden="true"></i>
+                        </a>
+                    </th>
                     <th>Account Status</th>
-                    <th>Last Active</th>
+                    <th>
+                        <a href="{{ $userSortUrl('date') }}" class="cms-sort-link">
+                            <span>Last Active</span>
+                            <i class="fa-solid {{ $userSortIcon('date') }}" aria-hidden="true"></i>
+                        </a>
+                    </th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>

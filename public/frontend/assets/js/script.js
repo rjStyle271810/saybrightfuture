@@ -189,28 +189,28 @@ if (mobileDrawer) {
 }
 
 if (nav) {
-  // Desktop hover-to-open for multi-level submenus
-  nav.querySelectorAll('details').forEach((details) => {
+  // Desktop hover-to-open for multi-level submenus (li.children > ul.submenu)
+  nav.querySelectorAll('li.children').forEach((item) => {
     let closeTimer = null;
-    details.addEventListener('mouseenter', () => {
+    item.addEventListener('mouseenter', () => {
       if (!desktopMq.matches) return;
       clearTimeout(closeTimer);
-      if (details.parentElement) {
-        details.parentElement.querySelectorAll(':scope > details[open]').forEach((s) => {
-          if (s !== details) s.open = false;
+      if (item.parentElement) {
+        item.parentElement.querySelectorAll(':scope > li.children.is-open').forEach((sibling) => {
+          if (sibling !== item) sibling.classList.remove('is-open');
         });
       }
-      details.open = true;
+      item.classList.add('is-open');
     });
-    details.addEventListener('mouseleave', () => {
+    item.addEventListener('mouseleave', () => {
       if (!desktopMq.matches) return;
-      closeTimer = setTimeout(() => { details.open = false; }, 120);
+      closeTimer = setTimeout(() => { item.classList.remove('is-open'); }, 120);
     });
   });
 
   document.addEventListener('click', (event) => {
     if (!nav.contains(event.target)) {
-      nav.querySelectorAll('details[open]').forEach((d) => { d.open = false; });
+      nav.querySelectorAll('li.children.is-open').forEach((item) => { item.classList.remove('is-open'); });
     }
   });
 }
@@ -223,10 +223,10 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (nav) {
-    const openDetails = [...nav.querySelectorAll('details[open]')].pop();
-    if (openDetails) {
-      openDetails.open = false;
-      openDetails.querySelector('summary')?.focus();
+    const openItem = [...nav.querySelectorAll('li.children.is-open')].pop();
+    if (openItem) {
+      openItem.classList.remove('is-open');
+      openItem.querySelector(':scope > a')?.focus();
     }
   }
 });

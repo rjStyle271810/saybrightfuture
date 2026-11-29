@@ -48,9 +48,6 @@
         </div>
         @if($isService)
             <div class="mt-3">
-                @include('admin.partials.cms-categories')
-            </div>
-            <div class="mt-3">
                 <label class="form-label fw-semibold" for="short_description">Summary</label>
                 <textarea class="form-control" id="short_description" name="short_description" rows="2">{{ old('short_description', $record?->short_description) }}</textarea>
             </div>

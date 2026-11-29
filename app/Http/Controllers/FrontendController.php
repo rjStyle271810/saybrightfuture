@@ -44,6 +44,22 @@ class FrontendController extends Controller
         return view('frontend.about', compact('data', 'page'));
     }
 
+    public function services()
+    {
+        $data = $this->getCommonData();
+        $page = Page::where('original_slug', 'services')->first() ?? Page::where('slug', 'services')->first();
+        abort_if($page && !$page->isPubliclyAvailable(), 404);
+        if ($page && $page->slug !== 'services') {
+            return redirect()->to(\App\Support\ContentPermalink::url($page), 301);
+        }
+        $services = Service::published()
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('id', 'asc')
+            ->paginate(9);
+
+        return view('frontend.services', compact('data', 'page', 'services'));
+    }
+
     public function accommodation()
     {
         $data = $this->getCommonData();
@@ -112,6 +128,18 @@ class FrontendController extends Controller
         return view($view, compact('data', 'page'));
     }
 
+    public function thankYou()
+    {
+        $data = $this->getCommonData();
+        $page = Page::where('original_slug', 'thank-you')->first() ?? Page::where('slug', 'thank-you')->first();
+        abort_if($page && !$page->isPubliclyAvailable(), 404);
+        if ($page && $page->slug !== 'thank-you') {
+            return redirect()->to(\App\Support\ContentPermalink::url($page), 301);
+        }
+
+        return view('frontend.thank-you', compact('data', 'page'));
+    }
+
     public function customPage(string $slug)
     {
         $page = Page::published()->where('slug', $slug)->first();
@@ -132,25 +160,61 @@ class FrontendController extends Controller
             'privacy' => 'privacy',
             'contact' => 'contact',
             'faqs' => 'faqs',
+            'services' => 'services',
+            'thank-you' => 'thank-you',
             default => null,
         };
         if ($template) {
             $faqs = $template === 'faqs' ? Faq::published()->get() : collect();
+            $services = $template === 'services'
+                ? Service::published()->orderBy('sort_order', 'asc')->orderBy('id', 'asc')->paginate(9)
+                : collect();
 
-            return view('frontend.' . $template, compact('data', 'page', 'faqs'));
+            return view('frontend.' . $template, compact('data', 'page', 'faqs', 'services'));
         }
 
         return view('frontend.custom-content', ['record' => $page, 'page' => $page, 'data' => $data]);
     }
 
+    public function customServiceCategorized(string $category, string $slug)
+    {
+        abort_unless(\App\Support\ModuleManager::enabled('services.categories'), 404);
+
+        $lookupSlug = $slug === 'cleaning' ? 'cleaning-services' : $slug;
+        $service = Service::published()->where('slug', $lookupSlug)->first();
+        if (!$service) {
+            $service = Service::published()->where('original_slug', $lookupSlug)->firstOrFail();
+        }
+
+        abort_unless(
+            filled($service->category) && \Illuminate\Support\Str::slug($service->category) === $category,
+            404
+        );
+
+        return $this->renderServiceView($service);
+    }
+
     public function customService(string $slug)
     {
+        if ($slug === 'cleaning') {
+            return $this->cleaning();
+        }
         $service = Service::published()->where('slug', $slug)->first();
         if (!$service) {
             $service = Service::published()->where('original_slug', $slug)->firstOrFail();
 
             return redirect()->to(ContentPermalink::url($service), 301);
         }
+
+        if (\App\Support\ModuleManager::enabled('services.categories') && filled($service->category)) {
+            abort(404);
+        }
+
+        return $this->renderServiceView($service);
+    }
+
+    private function renderServiceView(Service $service)
+    {
         $data = $this->getCommonData();
 
         $template = match ($service->original_slug) {
@@ -185,9 +249,26 @@ class FrontendController extends Controller
         return view('frontend.blog', compact('data', 'articles', 'categories', 'category'));
     }
 
+    public function articleCategorized(string $category, string $slug)
+    {
+        abort_unless(\App\Support\ModuleManager::enabled('blog.categories'), 404);
+
+        $article = SectionPost::published('blog')->where('slug', $slug)->firstOrFail();
+        $catSlugs = array_map(fn ($c) => \Illuminate\Support\Str::slug((string) $c), $article->categoryNames());
+        abort_unless(in_array($category, $catSlugs, true), 404);
+
+        $data = $this->getCommonData();
+
+        return view('frontend.article', compact('data', 'article'));
+    }
+
     public function article(string $slug)
     {
         $article = SectionPost::published('blog')->where('slug', $slug)->firstOrFail();
+        if (\App\Support\ModuleManager::enabled('blog.categories') && !empty($article->categoryNames())) {
+            abort(404);
+        }
+
         $data = $this->getCommonData();
 
         return view('frontend.article', compact('data', 'article'));

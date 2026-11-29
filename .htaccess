@@ -1,0 +1,26 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Block direct access to sensitive root files and internal Laravel directories
+    RewriteRule ^(\.env.*|composer\.(json|lock|phar)|artisan|phpunit\.xml|package\.json|vite\.config\.js|.*\.sql|.*\.md)$ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|docs|data|resources|routes|storage|tests|vendor)(/|$) - [F,L,NC]
+
+    # Serve existing static assets from public/ (exclude index.php so root index.php handles app routes)
+    RewriteCond $1 !^index\.php$ [NC]
+    RewriteCond %{DOCUMENT_ROOT}/saybrightfuture/public/$1 -f
+    RewriteRule ^(.+)$ public/$1 [L]
+
+    # Redirect Trailing Slashes If Not A Folder
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send all other requests to root index.php (which loads public/index.php)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

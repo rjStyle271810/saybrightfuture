@@ -134,13 +134,16 @@
                     </a>
                 @endif
 
+                @if(\App\Support\ModuleManager::canAccess('media'))
                 <div class="sidebar-category">Assets &amp; Media</div>
                 <a href="{{ route('admin.media.index') }}" class="sidebar-item {{ request()->routeIs('admin.media.*') ? 'active' : '' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     <span>Media Library</span>
                 </a>
+                @endif
 
                 <div class="sidebar-category">Content Architecture</div>
+                @if(\App\Support\ModuleManager::canAccess('pages'))
                 <!-- Pages Module (Collapsible with All Pages & Add New Page) -->
                 @php $pagesActive = request()->routeIs('admin.pages.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $pagesActive ? 'active expanded' : '' }}"
@@ -167,7 +170,9 @@
                         </li>
                     </ul>
                 </div>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('banners'))
                 <!-- Banners -->
                 @php $bannersActive = request()->routeIs('admin.banners.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $bannersActive ? 'active expanded' : '' }}"
@@ -194,7 +199,9 @@
                         </li>
                     </ul>
                 </div>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('blog'))
                 <!-- Blog Module (Collapsible with All Articles, Add New, Categories, Tags) -->
                 @php $blogActive = request()->routeIs('admin.blog.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $blogActive ? 'active expanded' : '' }}"
@@ -219,21 +226,27 @@
                                 <span>Add New Article</span>
                             </a>
                         </li>
+                        @if(\App\Support\ModuleManager::enabled('blog.categories'))
                         <li>
                             <a href="{{ route('admin.blog.categories') }}" class="sidebar-subitem {{ request()->routeIs('admin.blog.categories*') ? 'active' : '' }}">
                                 <span class="subitem-bullet"></span>
                                 <span>Categories</span>
                             </a>
                         </li>
+                        @endif
+                        @if(\App\Support\ModuleManager::enabled('blog.tags'))
                         <li>
                             <a href="{{ route('admin.blog.tags') }}" class="sidebar-subitem {{ request()->routeIs('admin.blog.tags*') ? 'active' : '' }}">
                                 <span class="subitem-bullet"></span>
                                 <span>Tags</span>
                             </a>
                         </li>
+                        @endif
                     </ul>
                 </div>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('testimonials'))
                 <!-- Testimonials -->
                 @php $testimonialsActive = request()->routeIs('admin.testimonials.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $testimonialsActive ? 'active expanded' : '' }}"
@@ -260,7 +273,9 @@
                         </li>
                     </ul>
                 </div>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('services'))
                 <!-- Services Module (Collapsible with All Services, Add New Service, Categories) -->
                 @php $servicesActive = request()->routeIs('admin.services.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $servicesActive ? 'active expanded' : '' }}"
@@ -285,21 +300,27 @@
                                 <span>Add New Service</span>
                             </a>
                         </li>
+                        @if(\App\Support\ModuleManager::enabled('services.categories'))
                         <li>
                             <a href="{{ route('admin.services.categories') }}" class="sidebar-subitem {{ request()->routeIs('admin.services.categories') ? 'active' : '' }}">
                                 <span class="subitem-bullet"></span>
                                 <span>Service Categories</span>
                             </a>
                         </li>
+                        @endif
                     </ul>
                 </div>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('menus'))
                 <!-- Navigation Menus -->
                 <a class="sidebar-item {{ request()->routeIs('admin.menus.*') ? 'active' : '' }}" href="{{ route('admin.menus.index') }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h8m-8 6h16"></path></svg>
                     <span>Navigation Menus</span>
                 </a>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('faqs'))
                 <!-- FAQs Module (Collapsible with All FAQs, Add New FAQ, Categories) -->
                 @php $faqsActive = request()->routeIs('admin.faqs.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $faqsActive ? 'active expanded' : '' }}"
@@ -326,7 +347,9 @@
                         </li>
                     </ul>
                 </div>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('acf'))
                 <div class="sidebar-category">Custom Fields</div>
                 @php $acfActive = request()->routeIs('admin.acf.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $acfActive ? 'active expanded' : '' }}"
@@ -353,14 +376,23 @@
                         </li>
                     </ul>
                 </div>
+                @endif
 
+                @if(\App\Support\ModuleManager::canAccess('inquiries'))
                 <div class="sidebar-category">Communications</div>
                 <a class="sidebar-item {{ request()->routeIs('admin.inquiries.*') ? 'active' : '' }}" href="{{ route('admin.inquiries.index') }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                     <span>Leads</span>
                 </a>
+                @endif
 
                 <div class="sidebar-category">System Settings</div>
+                @if(auth()->user()?->isSuperAdmin())
+                    <a class="sidebar-item {{ request()->routeIs('admin.modules.*') ? 'active' : '' }}" href="{{ route('admin.modules.index') }}">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                        <span>Module Manager</span>
+                    </a>
+                @endif
                 @php $settingsActive = request()->routeIs('admin.settings.*') || request()->routeIs('admin.profile.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $settingsActive ? 'active expanded' : '' }}"
                    href="{{ route('admin.settings.index') }}"
@@ -387,6 +419,7 @@
                     </ul>
                 </div>
 
+                @if(auth()->user()?->isSuperAdmin())
                 @php $usersActive = request()->routeIs('admin.users.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $usersActive ? 'active expanded' : '' }}"
                    href="{{ route('admin.users.index') }}"
@@ -412,6 +445,7 @@
                         </li>
                     </ul>
                 </div>
+                @endif
             </div>
 
             <div class="sidebar-footer">

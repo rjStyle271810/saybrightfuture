@@ -48,6 +48,8 @@
                             <option value="home">Home Page Template</option>
                             <option value="about">About Us Template</option>
                             <option value="service">Service Detail Template</option>
+                            <option value="services">Services Listing Template</option>
+                            <option value="thank-you">Thank You Template</option>
                             <option value="approach">Our Approach Template</option>
                             <option value="faqs">FAQs Template</option>
                             <option value="contact">Contact Form Template</option>

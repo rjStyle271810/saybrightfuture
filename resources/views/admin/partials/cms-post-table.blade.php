@@ -2,10 +2,33 @@
     $isTrashView = ($status ?? '') === 'trash';
     $hasTrendingCol = in_array($module, ['services', 'faqs', 'testimonials', 'blog'], true);
     $hasThumbnailCol = in_array($module, ['pages', 'services', 'banners', 'testimonials', 'blog'], true);
+    $showCategoryFilter = ($module === 'blog' && \App\Support\ModuleManager::enabled('blog.categories'))
+        || ($module === 'services' && \App\Support\ModuleManager::enabled('services.categories'));
+    $filterCategories = collect();
+    if ($module === 'blog' && $showCategoryFilter) {
+        $filterCategories = \App\Models\BlogCategory::orderBy('name')->get(['slug', 'name']);
+    } elseif ($module === 'services' && $showCategoryFilter) {
+        $filterCategories = \App\Models\Term::where('taxonomy', 'service_category')->orderBy('name')->get(['slug', 'name']);
+        if ($filterCategories->isEmpty()) {
+            $filterCategories = collect(['general', 'accommodation', 'cleaning'])
+                ->map(fn ($s) => (object) ['slug' => $s, 'name' => \Illuminate\Support\Str::headline($s)]);
+        }
+    }
+    $activeCategory = request()->query('category', '');
+    $activeSort = request()->query('sort', '');
+    $activeDir = strtolower((string) request()->query('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+    $sortUrl = function (string $col) use ($activeSort, $activeDir) {
+        $nextDir = ($activeSort === $col && $activeDir === 'asc') ? 'desc' : 'asc';
+        return request()->fullUrlWithQuery(['sort' => $col, 'dir' => $nextDir, 'page' => null]);
+    };
+    $sortIcon = function (string $col) use ($activeSort, $activeDir) {
+        if ($activeSort !== $col) return 'fa-sort text-muted opacity-50';
+        return $activeDir === 'asc' ? 'fa-sort-up text-brand' : 'fa-sort-down text-brand';
+    };
 @endphp
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-2 border-bottom bg-light-subtle">
-    <div class="d-flex align-items-center gap-2">
-        <select class="form-select form-select-sm cms-bulk-select" data-module="{{ $module }}" style="width: 170px;">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <select class="form-select form-select-sm cms-bulk-select" data-module="{{ $module }}" style="width: 155px;">
             <option value="">Bulk actions</option>
             @if($isTrashView)
                 <option value="restore">Restore</option>
@@ -17,6 +40,22 @@
             @endif
         </select>
         <button type="button" class="btn btn-sm btn-outline-secondary" onclick="cmsApplyBulkAction('{{ $module }}', this)">Apply</button>
+
+        @if($showCategoryFilter && $filterCategories->isNotEmpty())
+            <form method="GET" action="{{ url()->current() }}" class="d-inline-flex align-items-center gap-1 ms-1">
+                @foreach(request()->except(['category', 'page']) as $qKey => $qVal)
+                    @if(is_scalar($qVal))
+                        <input type="hidden" name="{{ $qKey }}" value="{{ $qVal }}">
+                    @endif
+                @endforeach
+                <select name="category" class="form-select form-select-sm" style="width: 175px;" aria-label="Filter by category" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    @foreach($filterCategories as $fCat)
+                        <option value="{{ $fCat->slug }}" @selected($activeCategory === $fCat->slug)>{{ $fCat->name }}</option>
+                    @endforeach
+                </select>
+            </form>
+        @endif
     </div>
     <div class="d-flex align-items-center gap-2">
         <input type="search" class="form-control form-control-sm" placeholder="Filter {{ $module }}..." oninput="cmsFilterRows(this, '{{ $module }}')" style="width: 210px;">
@@ -37,10 +76,10 @@
                 @if($module === 'pages')
                     <label class="d-inline-flex align-items-center gap-1 small"><input type="checkbox" class="form-check-input mt-0 cms-col-toggle" data-module="{{ $module }}" data-col="template" checked> Template</label>
                 @endif
-                @if(in_array($module, ['services', 'blog'], true))
+                @if(($module === 'services' && \App\Support\ModuleManager::enabled('services.categories')) || ($module === 'blog' && \App\Support\ModuleManager::enabled('blog.categories')))
                     <label class="d-inline-flex align-items-center gap-1 small"><input type="checkbox" class="form-check-input mt-0 cms-col-toggle" data-module="{{ $module }}" data-col="categories" checked> Categories</label>
                 @endif
-                @if($module === 'blog')
+                @if($module === 'blog' && \App\Support\ModuleManager::enabled('blog.tags'))
                     <label class="d-inline-flex align-items-center gap-1 small"><input type="checkbox" class="form-check-input mt-0 cms-col-toggle" data-module="{{ $module }}" data-col="tags" checked> Tags</label>
                 @endif
                 @if($hasTrendingCol)
@@ -70,20 +109,35 @@
 </form>
 
 <div class="apex-table-container">
-    <table class="table apex-table cms-post-table" id="cmsPostTable_{{ $module }}">
+    <table class="table apex-table cms-post-table" id="cmsPostTable_{{ $module }}"
+           data-reorder-url="{{ request('status') !== 'trash' ? route('admin.reorder', $module) : '' }}"
+           data-reorder-offset="{{ method_exists($records, 'firstItem') && $records->firstItem() ? $records->firstItem() - 1 : 0 }}">
         <thead>
             <tr>
+                @if(request('status') !== 'trash')
+                    <th style="width: 28px;" class="ps-2 pe-0" aria-label="Reorder"></th>
+                @endif
                 <th style="width: 36px;" class="ps-3">
                     <input type="checkbox" class="form-check-input" onchange="cmsToggleSelectAll(this, '{{ $module }}')" aria-label="Select all">
                 </th>
                 @if($hasThumbnailCol)<th scope="col" data-cms-col="thumbnail" class="cms-col-compact">Thumbnail</th>@endif
-                <th scope="col" class="cms-col-title">Title</th>
+                <th scope="col" class="cms-col-title">
+                    <a href="{{ $sortUrl('title') }}" class="cms-sort-link">
+                        <span>Title</span>
+                        <i class="fa-solid {{ $sortIcon('title') }}" aria-hidden="true"></i>
+                    </a>
+                </th>
                 @if($module === 'pages')<th scope="col" data-cms-col="template" class="cms-col-compact">Template</th>@endif
-                @if(in_array($module, ['services', 'blog'], true))<th scope="col" data-cms-col="categories" class="cms-col-compact">Categories</th>@endif
-                @if($module === 'blog')<th scope="col" data-cms-col="tags" class="cms-col-compact">Tags</th>@endif
+                @if(($module === 'services' && \App\Support\ModuleManager::enabled('services.categories')) || ($module === 'blog' && \App\Support\ModuleManager::enabled('blog.categories')))<th scope="col" data-cms-col="categories" class="cms-col-compact">Categories</th>@endif
+                @if($module === 'blog' && \App\Support\ModuleManager::enabled('blog.tags'))<th scope="col" data-cms-col="tags" class="cms-col-compact">Tags</th>@endif
                 @if($hasTrendingCol)<th scope="col" data-cms-col="trending" class="text-center cms-col-compact">Trending</th>@endif
                 <th scope="col" data-cms-col="author" class="cms-col-compact">Author</th>
-                <th scope="col" data-cms-col="date" class="cms-col-compact">Date</th>
+                <th scope="col" data-cms-col="date" class="cms-col-compact">
+                    <a href="{{ $sortUrl('date') }}" class="cms-sort-link">
+                        <span>Date</span>
+                        <i class="fa-solid {{ $sortIcon('date') }}" aria-hidden="true"></i>
+                    </a>
+                </th>
             </tr>
         </thead>
         <tbody>
@@ -94,11 +148,16 @@
                     $publicUrl = match (true) {
                         !$entry->isPubliclyAvailable() || $entry->trashed() => null,
                         in_array($module, ['pages', 'services'], true) => \App\Support\ContentPermalink::url($entry),
-                        $module === 'blog' => route('blog.show', $entry->slug),
+                        $module === 'blog' => \App\Support\ContentPermalink::blogUrl($entry),
                         default => null,
                     };
                 @endphp
-                <tr class="cms-post-row">
+                <tr class="cms-post-row" data-id="{{ $entry->id }}">
+                    @if(request('status') !== 'trash')
+                        <td class="ps-2 pe-0 text-center text-muted cms-post-drag-handle" title="Drag to reorder">
+                            <span aria-hidden="true">&#8942;&#8942;</span>
+                        </td>
+                    @endif
                     <td class="ps-3">
                         <input type="checkbox" class="form-check-input cms-row-check-{{ $module }}" value="{{ $entry->id }}" aria-label="Select {{ $title }}">
                     </td>
@@ -175,7 +234,7 @@
                         @endunless
                     </td>
                     @if($module === 'pages')<td data-cms-col="template" class="cms-col-compact">{{ Str::headline($entry->template ?: 'Default') }}</td>@endif
-                    @if(in_array($module, ['services', 'blog'], true))
+                    @if(($module === 'services' && \App\Support\ModuleManager::enabled('services.categories')) || ($module === 'blog' && \App\Support\ModuleManager::enabled('blog.categories')))
                         <td data-cms-col="categories" class="cms-col-compact">
                             @php
                                 $catNames = $entry->categoryNames();
@@ -184,7 +243,7 @@
                                 <div class="d-flex flex-wrap gap-1">
                                     <span class="visually-hidden">{{ implode(', ', array_map(fn($c) => \Illuminate\Support\Str::headline($c), $catNames)) }}</span>
                                     @foreach($catNames as $cName)
-                                        <span class="badge bg-brand-subtle text-brand border" style="font-size: 0.72rem;">{{ Str::headline($cName) }}</span>
+                                        <a href="{{ request()->fullUrlWithQuery(['category' => $cName, 'page' => null]) }}" class="badge bg-brand-subtle text-brand border text-decoration-none" style="font-size: 0.72rem;">{{ Str::headline($cName) }}</a>
                                     @endforeach
                                 </div>
                             @else
@@ -192,7 +251,7 @@
                             @endif
                         </td>
                     @endif
-                    @if($module === 'blog')
+                    @if($module === 'blog' && \App\Support\ModuleManager::enabled('blog.tags'))
                         <td data-cms-col="tags" class="cms-col-compact">
                             @if(!empty($entry->tags) && is_array($entry->tags))
                                 <div class="d-flex flex-wrap gap-1">
@@ -357,6 +416,87 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.setItem(key, JSON.stringify(saved));
             } catch (e) {}
         });
+    });
+
+    document.querySelectorAll('.cms-post-table[data-reorder-url]').forEach(table => {
+        const reorderUrl = table.dataset.reorderUrl;
+        const tbody = table.querySelector('tbody');
+        if (!reorderUrl || !tbody) return;
+
+        let draggingRow = null;
+        let pointerId = null;
+        let startY = 0;
+        let dropTarget = null;
+        let dropAfter = false;
+
+        const clearMarker = () => {
+            if (dropTarget) {
+                dropTarget.removeAttribute('data-cms-drop');
+                dropTarget = null;
+            }
+        };
+
+        tbody.addEventListener('pointerdown', (e) => {
+            const handle = e.target.closest('.cms-post-drag-handle');
+            if (!handle || e.button !== 0) return;
+            const row = handle.closest('tr.cms-post-row');
+            if (!row) return;
+            draggingRow = row;
+            pointerId = e.pointerId;
+            startY = e.clientY;
+            handle.setPointerCapture(pointerId);
+            row.classList.add('cms-post-row-dragging');
+        });
+
+        tbody.addEventListener('pointermove', (e) => {
+            if (!draggingRow || e.pointerId !== pointerId) return;
+            clearMarker();
+            const rows = Array.from(tbody.querySelectorAll('tr.cms-post-row'));
+            const idx = rows.indexOf(draggingRow);
+            dropAfter = e.clientY > startY;
+            dropTarget = dropAfter
+                ? rows.slice(idx + 1).filter(r => e.clientY >= r.getBoundingClientRect().top).at(-1)
+                : rows.slice(0, idx).find(r => e.clientY <= r.getBoundingClientRect().bottom);
+            if (dropTarget) {
+                dropTarget.setAttribute('data-cms-drop', dropAfter ? 'after' : 'before');
+            }
+        });
+
+        const finishDrag = async (e) => {
+            if (!draggingRow || e.pointerId !== pointerId) return;
+            const target = dropTarget;
+            clearMarker();
+            draggingRow.classList.remove('cms-post-row-dragging');
+            const moved = e.type === 'pointerup' && target && target !== draggingRow;
+            if (moved) {
+                if (dropAfter) target.after(draggingRow);
+                else target.before(draggingRow);
+            }
+            draggingRow = null;
+            pointerId = null;
+
+            if (!moved) return;
+            const ids = Array.from(tbody.querySelectorAll('tr.cms-post-row'))
+                .map(r => Number(r.dataset.id))
+                .filter(Boolean);
+            const offset = Number(table.dataset.reorderOffset || 0);
+            try {
+                await fetch(reorderUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ ids, offset })
+                });
+            } catch (err) {
+                console.error('Failed to save row order:', err);
+            }
+        };
+
+        tbody.addEventListener('pointerup', finishDrag);
+        tbody.addEventListener('pointercancel', finishDrag);
     });
 });
 </script>

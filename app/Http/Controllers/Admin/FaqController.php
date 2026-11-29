@@ -22,16 +22,31 @@ class FaqController extends Controller
 
         $query = Faq::query();
 
+        $sort = $request->query('sort');
+        $dir = strtolower((string) $request->query('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
         if ($status === 'trash') {
-            $query->onlyTrashed()->orderBy('deleted_at', 'desc');
+            $query->onlyTrashed();
         } elseif ($status === 'scheduled') {
-            $query->scheduled()->orderBy('published_at');
+            $query->scheduled();
         } elseif ($status === 'published') {
-            $query->where('status', 'published')->publicationDue()->orderBy('sort_order', 'asc');
+            $query->where('status', 'published')->publicationDue();
         } elseif ($status === 'draft') {
-            $query->where('status', 'draft')->orderBy('sort_order', 'asc');
+            $query->where('status', 'draft');
         } else {
-            $query->withoutTrashed()->orderBy('sort_order', 'asc');
+            $query->withoutTrashed();
+        }
+
+        if ($sort === 'title') {
+            $query->orderBy('question', $dir);
+        } elseif ($sort === 'date') {
+            $query->orderBy('created_at', $dir);
+        } elseif ($status === 'trash') {
+            $query->orderBy('deleted_at', 'desc');
+        } elseif ($status === 'scheduled') {
+            $query->orderBy('published_at');
+        } else {
+            $query->orderBy('sort_order', 'asc');
         }
 
         if ($request->filled('per_page')) {

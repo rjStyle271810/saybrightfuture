@@ -108,28 +108,28 @@
                                             </li>
                                         </ul>
                                         <div class="tab-content mb-3">
-                                            <div class="tab-pane fade show active overflow-auto" id="tab_{{ $panel }}_recent" style="max-height: 185px;">
+                                            <div class="tab-pane fade show active overflow-auto" id="tab_{{ $panel }}_recent" style="max-height: 210px;">
                                                 @foreach($choices->take(5) as $id => $label)
-                                                    <label class="form-check small mb-2">
-                                                        <input class="form-check-input menu-item-chk" type="checkbox" name="{{ $field }}[]" value="{{ $id }}">
+                                                    <label class="form-check d-flex align-items-center gap-2 mb-2" style="font-size: 0.92rem; cursor: pointer;">
+                                                        <input class="form-check-input menu-item-chk mt-0" style="width: 1.05rem; height: 1.05rem;" type="checkbox" name="{{ $field }}[]" value="{{ $id }}">
                                                         <span class="form-check-label">{{ $label }}</span>
                                                     </label>
                                                 @endforeach
                                             </div>
-                                            <div class="tab-pane fade overflow-auto" id="tab_{{ $panel }}_all" style="max-height: 185px;">
+                                            <div class="tab-pane fade overflow-auto" id="tab_{{ $panel }}_all" style="max-height: 210px;">
                                                 @foreach($choices as $id => $label)
-                                                    <label class="form-check small mb-2">
-                                                        <input class="form-check-input menu-item-chk" type="checkbox" name="{{ $field }}[]" value="{{ $id }}">
+                                                    <label class="form-check d-flex align-items-center gap-2 mb-2" style="font-size: 0.92rem; cursor: pointer;">
+                                                        <input class="form-check-input menu-item-chk mt-0" style="width: 1.05rem; height: 1.05rem;" type="checkbox" name="{{ $field }}[]" value="{{ $id }}">
                                                         <span class="form-check-label">{{ $label }}</span>
                                                     </label>
                                                 @endforeach
                                             </div>
                                             <div class="tab-pane fade" id="tab_{{ $panel }}_search">
                                                 <input type="search" class="form-control form-control-sm mb-2" placeholder="Search {{ strtolower($title) }}..." oninput="menuFilterChoices(this)">
-                                                <div class="overflow-auto menu-search-list" style="max-height: 150px;">
+                                                <div class="overflow-auto menu-search-list" style="max-height: 175px;">
                                                     @foreach($choices as $id => $label)
-                                                        <label class="form-check small mb-2 menu-search-choice">
-                                                            <input class="form-check-input menu-item-chk" type="checkbox" name="{{ $field }}[]" value="{{ $id }}">
+                                                        <label class="form-check d-flex align-items-center gap-2 mb-2 menu-search-choice" style="font-size: 0.92rem; cursor: pointer;">
+                                                            <input class="form-check-input menu-item-chk mt-0" style="width: 1.05rem; height: 1.05rem;" type="checkbox" name="{{ $field }}[]" value="{{ $id }}">
                                                             <span class="form-check-label">{{ $label }}</span>
                                                         </label>
                                                     @endforeach

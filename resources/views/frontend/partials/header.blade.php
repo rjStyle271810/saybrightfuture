@@ -8,7 +8,7 @@
   <div class="header-row wrap">
     <a class="brand" href="{{ route('home') }}">
       @if(!empty($site_brand['logo_url']))
-        <img src="{{ $site_brand['logo_url'] }}" alt="{{ $site_brand['site_name'] ?? '' }}" style="height: 36px; width: auto;">
+        <img src="{{ $site_brand['logo_url'] }}" alt="{{ $site_brand['site_name'] ?? '' }}" width="36" height="36" style="height: 36px; width: auto;">
       @endif
       @if(!empty($site_brand['site_name']))
         <span>{{ Str::endsWith($site_brand['site_name'], ' Support') ? Str::beforeLast($site_brand['site_name'], ' Support') : $site_brand['site_name'] }}@if(Str::endsWith($site_brand['site_name'], ' Support'))<small>Support</small>@endif</span>
@@ -19,26 +19,9 @@
         $headerItemsByParent = isset($headerMenu) && $headerMenu->items ? $headerMenu->items->groupBy(fn ($item) => $item->parent_id ?? 0) : collect();
       @endphp
       @if($headerItemsByParent->has(0))
-        @foreach($headerItemsByParent->get(0) as $item)
-          @if($headerItemsByParent->has($item->id))
-            <details>
-              <summary>
-                <span>{{ $item->title }}</span>
-                <svg class="nav-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                  <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </summary>
-              <div class="dropdown">
-                @if($item->resolved_url !== '#')
-                  <a href="{{ $item->resolved_url }}" target="{{ $item->target }}">{{ $item->title }}</a>
-                @endif
-                @include('frontend.menu-branches', ['menuItemsByParent' => $headerItemsByParent, 'parentId' => $item->id, 'depth' => 2, 'isFooter' => false])
-              </div>
-            </details>
-          @else
-            <a href="{{ $item->resolved_url }}" target="{{ $item->target }}" {!! request()->url() == $item->resolved_url ? 'aria-current="page"' : '' !!}>{{ $item->title }}</a>
-          @endif
-        @endforeach
+        <ul class="nav-list">
+          @include('frontend.menu-branches', ['menuItemsByParent' => $headerItemsByParent, 'parentId' => 0, 'depth' => 1, 'isFooter' => false, 'isMobile' => false])
+        </ul>
       @endif
     </nav>
     <div class="header-actions">
@@ -69,7 +52,7 @@
   <div class="mobile-drawer-header">
     <a class="brand" href="{{ route('home') }}">
       @if(!empty($site_brand['logo_url']))
-        <img src="{{ $site_brand['logo_url'] }}" alt="{{ $site_brand['site_name'] ?? '' }}" style="height: 36px; width: auto;">
+        <img src="{{ $site_brand['logo_url'] }}" alt="{{ $site_brand['site_name'] ?? '' }}" width="36" height="36" style="height: 36px; width: auto;">
       @endif
       @if(!empty($site_brand['site_name']))
         <span>{{ Str::endsWith($site_brand['site_name'], ' Support') ? Str::beforeLast($site_brand['site_name'], ' Support') : $site_brand['site_name'] }}@if(Str::endsWith($site_brand['site_name'], ' Support'))<small>Support</small>@endif</span>
@@ -84,7 +67,9 @@
 
   <nav class="mobile-drawer-body" aria-label="Mobile navigation menu">
     @if($headerItemsByParent->has(0))
-      @include('frontend.menu-branches', ['menuItemsByParent' => $headerItemsByParent, 'parentId' => 0, 'depth' => 1, 'isFooter' => false, 'isMobile' => true])
+      <ul class="mobile-nav-list">
+        @include('frontend.menu-branches', ['menuItemsByParent' => $headerItemsByParent, 'parentId' => 0, 'depth' => 1, 'isFooter' => false, 'isMobile' => true])
+      </ul>
     @endif
   </nav>
 

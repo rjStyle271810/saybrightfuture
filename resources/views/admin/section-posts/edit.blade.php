@@ -15,13 +15,44 @@
     @csrf
     @if($post?->exists) @method('PUT') @endif
     <div class="cms-editor-layout">
+        @php
+            $blogPermalink = ($kind === 'blog' && $post?->exists && $post->slug)
+                ? \App\Support\ContentPermalink::blogUrl($post)
+                : null;
+        @endphp
         <div class="apex-card">
+            @if($blogPermalink)
+                <div class="apex-card-header d-flex align-items-center justify-content-between">
+                    <h2 class="h6 mb-0">Content</h2>
+                    <a class="btn btn-sm btn-outline-brand d-inline-flex align-items-center gap-2" href="{{ $blogPermalink }}" target="_blank" rel="noopener">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m7-1v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"/></svg>
+                        View
+                    </a>
+                </div>
+            @endif
             <div class="apex-card-body">
                 <label class="form-label fw-semibold" for="title">Title</label>
                 <input class="form-control form-control-lg mb-3" id="title" name="title" value="{{ old('title', $post?->title) }}" required maxlength="255">
                 @if($kind === 'blog')
-                    <label class="form-label fw-semibold" for="slug">Permalink slug</label>
-                    <input class="form-control mb-3" id="slug" name="slug" value="{{ old('slug', $post?->slug) }}" maxlength="191" required>
+                    @if($post?->exists)
+                        <div class="mb-3 cms-permalink">
+                            <div class="small text-muted text-break"><strong>Permalink</strong> {{ $blogPermalink }}</div>
+                            <details class="mt-1" @error('slug') open @enderror>
+                                <summary class="small">Edit slug</summary>
+                                <label class="visually-hidden" for="slug">Permalink slug</label>
+                                <div class="input-group input-group-sm mt-1">
+                                    <span class="input-group-text">{{ \App\Support\ContentPermalink::blogPrefix($post) }}</span>
+                                    <input class="form-control" id="slug" name="slug" value="{{ old('slug', $post->slug) }}" maxlength="191" required>
+                                </div>
+                            </details>
+                        </div>
+                    @else
+                        <label class="form-label fw-semibold" for="slug">Permalink slug</label>
+                        <div class="input-group mb-3">
+                            <span class="input-group-text">{{ rtrim(url('blog'), '/').'/' }}</span>
+                            <input class="form-control" id="slug" name="slug" value="{{ old('slug', $post?->slug) }}" maxlength="191" required>
+                        </div>
+                    @endif
                     <label class="form-label fw-semibold" for="excerpt">Excerpt</label>
                     <textarea class="form-control mb-3" id="excerpt" name="excerpt" rows="2">{{ old('excerpt', $post?->excerpt) }}</textarea>
                 @else
@@ -29,7 +60,7 @@
                 <input class="form-control mb-3" id="eyebrow" name="eyebrow" value="{{ old('eyebrow', $post?->eyebrow) }}" maxlength="255">
                 @endif
                 @include('admin.partials.classic-editor', ['editorName' => 'content', 'editorValue' => $post?->content])
-                @if($kind === 'banners')
+                @if(isset($matchingGroups) && $matchingGroups->isNotEmpty())
                     <div class="mt-4">
                         @include('admin.acf.metabox', ['matchingGroups' => $matchingGroups, 'fieldValues' => $fieldValues])
                     </div>
@@ -40,7 +71,6 @@
             <div class="apex-card mb-3" data-editor-panel="publish">
                 <div class="apex-card-header d-flex justify-content-between align-items-center">
                     <h2 class="h6 mb-0">Publish</h2>
-                    <span class="text-muted small" title="Reorder panel">&#x25B4;&#x25BE;</span>
                 </div>
                 <div class="apex-card-body d-grid gap-2">
                     <label for="status" class="fw-semibold">Status</label>
@@ -49,20 +79,18 @@
                             <option value="{{ $value }}" @selected(old('status', $post?->status) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    <label for="sort_order" class="fw-semibold">Display order</label>
-                    <input id="sort_order" name="sort_order" type="number" min="0" max="99999" class="form-control" value="{{ old('sort_order', $post?->sort_order ?? 0) }}" required>
+                    <input type="hidden" name="sort_order" value="{{ old('sort_order', $post?->sort_order ?? 0) }}">
 
                     @include('admin.partials.publish-dates', ['record' => $post, 'showTrending' => $kind !== 'banners'])
                     <button class="btn btn-brand" type="submit">{{ $post ? 'Update' : 'Save' }}</button>
                 </div>
             </div>
 
-            @if($kind === 'blog')
+            @if($kind === 'blog' && \App\Support\ModuleManager::enabled('blog.categories'))
                 {{-- Categories Card in Sidebar (WordPress style matching Image 2) --}}
                 <div class="apex-card mb-3" data-editor-panel="categories">
                     <div class="apex-card-header d-flex justify-content-between align-items-center">
                         <h2 class="h6 mb-0">Categories</h2>
-                        <span class="text-muted small" title="Drag to reorder">&#x25B4;&#x25BE;</span>
                     </div>
                     <div class="apex-card-body p-3">
                         <ul class="nav nav-tabs nav-tabs-sm border-bottom mb-2" id="categoryTabs" role="tablist">
@@ -115,12 +143,13 @@
                         </div>
                     </div>
                 </div>
+            @endif
 
+            @if($kind === 'blog' && \App\Support\ModuleManager::enabled('blog.tags'))
                 {{-- Tags Card in Sidebar (WordPress style matching Image 2) --}}
                 <div class="apex-card mb-3" data-editor-panel="tags">
                     <div class="apex-card-header d-flex justify-content-between align-items-center">
                         <h2 class="h6 mb-0">Tags</h2>
-                        <span class="text-muted small" title="Drag to reorder">&#x25B4;&#x25BE;</span>
                     </div>
                     <div class="apex-card-body p-3">
                         <div class="d-flex gap-2 mb-2">
@@ -152,7 +181,12 @@
                 </div>
             @endif
 
-            @include('admin.partials.cms-image', ['imageField' => 'image', 'imageValue' => $post?->image, 'imageLabel' => $kind === 'banners' ? 'Banner image' : 'Featured image'])
+            @if($kind !== 'blog' || \App\Support\ModuleManager::enabled('blog.featured_image'))
+                @include('admin.partials.cms-image', ['imageField' => 'image', 'imageValue' => $post?->image, 'imageLabel' => $kind === 'banners' ? 'Banner image' : 'Featured image'])
+            @endif
+            @if($kind === 'blog' && \App\Support\ModuleManager::enabled('blog.banner_image'))
+                @include('admin.partials.cms-image', ['imageField' => 'banner_image', 'imageValue' => $post?->banner_image, 'imageLabel' => 'Banner image'])
+            @endif
             @if($kind === 'banners')
                 @include('admin.partials.cms-image', ['imageField' => 'mobile_image', 'imageValue' => $post?->mobile_image, 'imageLabel' => 'Mobile banner image'])
             @endif

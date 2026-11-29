@@ -9,6 +9,8 @@ use App\Services\AcfFieldManager;
 
 trait HasCustomFields
 {
+    protected ?\Illuminate\Support\Collection $cachedCustomFieldsMap = null;
+
     public function customFieldValues()
     {
         return $this->morphMany(AcfFieldValue::class, 'entity', 'entity_type', 'entity_id');
@@ -19,10 +21,15 @@ trait HasCustomFields
      */
     public function get_field(string $name, $default = null)
     {
-        $record = AcfFieldValue::where('entity_type', get_class($this))
-            ->where('entity_id', $this->id)
-            ->where('field_name', $name)
-            ->first();
+        if ($this->cachedCustomFieldsMap === null) {
+            $this->cachedCustomFieldsMap = AcfFieldValue::with('field')
+                ->where('entity_type', get_class($this))
+                ->where('entity_id', $this->id)
+                ->get()
+                ->keyBy('field_name');
+        }
+
+        $record = $this->cachedCustomFieldsMap->get($name);
 
         if (!$record) {
             return $default;
@@ -37,6 +44,7 @@ trait HasCustomFields
      */
     public function update_field(string $name, $value, $fieldId = null)
     {
+        $this->cachedCustomFieldsMap = null;
         // Auto-resolve field_id if not explicitly passed
         if ($fieldId === null) {
             $field = AcfField::where('name', $name)->first();

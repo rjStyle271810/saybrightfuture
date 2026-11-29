@@ -15,6 +15,11 @@
                 <input class="form-control menu-label-input" id="menu-label-{{ $item->id }}"
                        value="{{ $item->title }}" maxlength="255" required>
             </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="menu-class-{{ $item->id }}">CSS Classes (optional)</label>
+                <input class="form-control menu-class-input" id="menu-class-{{ $item->id }}"
+                       value="{{ $item->css_class }}" maxlength="255" placeholder="e.g. nav-highlight btn-cta">
+            </div>
             <div class="row g-2 mb-3">
                 <label class="col-sm-6">
                     <span class="form-label fw-semibold d-block">Menu parent</span>
