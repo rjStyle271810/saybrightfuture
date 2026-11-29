@@ -53,7 +53,7 @@
             </div>
         </div>
 
-        <a href="{{ route('admin.inquiries.index') }}" class="btn btn-light border">← Back to Inquiries</a>
+        @include('admin.partials.back-button', ['url' => route('admin.inquiries.index'), 'label' => 'Back to Inquiries'])
     </div>
 
     <div class="col-lg-4">

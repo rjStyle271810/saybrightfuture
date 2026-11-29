@@ -75,6 +75,7 @@ class PageController extends Controller
             'subtitle' => 'nullable|string|max:255',
             'content' => 'nullable|string',
             'banner_image' => 'nullable|string|max:255',
+            'banner_content' => 'nullable|string',
             'template' => 'nullable|string|max:100',
             'status' => 'required|in:published,draft',
             'published_at' => 'nullable|date_format:Y-m-d\TH:i',
@@ -140,6 +141,7 @@ class PageController extends Controller
             'subtitle' => 'nullable|string|max:255',
             'content' => 'nullable|string',
             'banner_image' => 'nullable|string|max:255',
+            'banner_content' => 'nullable|string',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string|max:255',
@@ -159,7 +161,13 @@ class PageController extends Controller
             'acf.*.title' => 'nullable|string|max:255',
             'acf.*.url' => ['nullable', 'string', 'max:2048'],
             'acf.*.target' => 'nullable|string|max:20',
+            'gallery' => 'nullable|array|max:20',
+            'gallery.*' => 'nullable|string|max:255',
         ]);
+
+        if ($request->has('gallery_present')) {
+            $validated['gallery'] = array_values(array_filter($request->input('gallery', [])));
+        }
 
         $page->update(\App\Support\ContentPermalink::preserveOriginal($page, $validated));
 

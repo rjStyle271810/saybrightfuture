@@ -22,6 +22,8 @@ class Page extends Model
         'sections',
         'template',
         'banner_image',
+        'banner_content',
+        'gallery',
         'status',
         'published_at',
         'meta_title',
@@ -41,6 +43,7 @@ class Page extends Model
     protected $casts = [
         'published_at' => 'datetime',
         'sections' => 'array',
+        'gallery' => 'array',
     ];
 
     public function scopePublished($query)

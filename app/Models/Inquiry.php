@@ -11,6 +11,7 @@ class Inquiry extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'form_name',
         'name',
         'email',
         'phone',

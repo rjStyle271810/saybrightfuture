@@ -17,12 +17,20 @@
         <p class="eyebrow">{{ $page->subtitle }}</p>
       @endif
       <h1>{{ $page->title }}</h1>
-      @if($page?->content)
-        <div class="prose stack">{!! \App\Support\RichText::render($page->content) !!}</div>
+      @if(filled($page?->banner_content))
+        <p>{{ $page->banner_content }}</p>
       @endif
     </div>
   </div>
 </section>
+
+@if(filled($page?->content))
+<section class="section">
+  <div class="wrap">
+    <div class="prose stack">{!! \App\Support\RichText::render($page->content) !!}</div>
+  </div>
+</section>
+@endif
 
 @include('frontend.service-gallery', ['galleryRecord' => $page])
 @include('frontend.shared-cta')

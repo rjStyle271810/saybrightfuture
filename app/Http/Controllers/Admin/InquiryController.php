@@ -15,10 +15,15 @@ class InquiryController extends Controller
         $selectedForm = $request->query('form');
         $showFormsList = !$request->hasAny(['form', 'status', 'search', 'page', 'per_page']);
 
-        $allInquiries = Inquiry::withoutTrashed()->get(['id', 'service', 'status', 'created_at']);
-        $forms = $allInquiries
-            ->groupBy(fn ($item) => filled($item->service) ? trim($item->service) : 'General Contact Form')
-            ->map(function ($items, $formName) {
+        $allInquiries = Inquiry::withoutTrashed()->get(['id', 'form_name', 'service', 'status', 'created_at']);
+        $grouped = $allInquiries->groupBy(fn ($item) => filled($item->form_name) ? trim($item->form_name) : 'Contact Form');
+
+        $defaultForms = collect(['Contact Form', 'Get In Touch Form', 'Service Inquiry Form']);
+        $allFormNames = $defaultForms->merge($grouped->keys())->unique()->values();
+
+        $forms = $allFormNames
+            ->map(function ($formName) use ($grouped) {
+                $items = $grouped->get($formName, collect());
                 return [
                     'name' => $formName,
                     'total' => $items->count(),
@@ -31,12 +36,14 @@ class InquiryController extends Controller
 
         $baseQuery = Inquiry::query();
         if (filled($selectedForm) && $selectedForm !== 'all') {
-            if ($selectedForm === 'General Contact Form') {
+            if ($selectedForm === 'Contact Form') {
                 $baseQuery->where(function ($q) {
-                    $q->whereNull('service')->orWhere('service', '');
+                    $q->where('form_name', 'Contact Form')
+                      ->orWhereNull('form_name')
+                      ->orWhere('form_name', '');
                 });
             } else {
-                $baseQuery->where('service', $selectedForm);
+                $baseQuery->where('form_name', $selectedForm);
             }
         }
 

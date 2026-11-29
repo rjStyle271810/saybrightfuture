@@ -31,18 +31,18 @@
             {{-- First Page --}}
             <li class="page-item {{ $paginator->onFirstPage() ? 'disabled' : '' }}">
                 @if ($paginator->onFirstPage())
-                    <span class="page-link" aria-hidden="true" title="First page"><i class="fa-solid fa-angles-left"></i></span>
+                    <span class="page-link d-inline-flex align-items-center justify-content-center" aria-hidden="true" title="First page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg></span>
                 @else
-                    <a class="page-link" href="{{ $paginator->url(1) }}" aria-label="First page" title="First page"><i class="fa-solid fa-angles-left" aria-hidden="true"></i></a>
+                    <a class="page-link d-inline-flex align-items-center justify-content-center" href="{{ $paginator->url(1) }}" aria-label="First page" title="First page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="11 17 6 12 11 7"/><polyline points="18 17 13 12 18 7"/></svg></a>
                 @endif
             </li>
 
             {{-- Previous Page --}}
             <li class="page-item {{ $paginator->onFirstPage() ? 'disabled' : '' }}">
                 @if ($paginator->onFirstPage())
-                    <span class="page-link" aria-hidden="true" title="Previous page"><i class="fa-solid fa-angle-left"></i></span>
+                    <span class="page-link d-inline-flex align-items-center justify-content-center" aria-hidden="true" title="Previous page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span>
                 @else
-                    <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="@lang('pagination.previous')" title="Previous page"><i class="fa-solid fa-angle-left" aria-hidden="true"></i></a>
+                    <a class="page-link d-inline-flex align-items-center justify-content-center" href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="@lang('pagination.previous')" title="Previous page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></a>
                 @endif
             </li>
 
@@ -60,18 +60,18 @@
             {{-- Next Page --}}
             <li class="page-item {{ !$paginator->hasMorePages() ? 'disabled' : '' }}">
                 @if ($paginator->hasMorePages())
-                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="@lang('pagination.next')" title="Next page"><i class="fa-solid fa-angle-right" aria-hidden="true"></i></a>
+                    <a class="page-link d-inline-flex align-items-center justify-content-center" href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="@lang('pagination.next')" title="Next page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
                 @else
-                    <span class="page-link" aria-hidden="true" title="Next page"><i class="fa-solid fa-angle-right"></i></span>
+                    <span class="page-link d-inline-flex align-items-center justify-content-center" aria-hidden="true" title="Next page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
                 @endif
             </li>
 
             {{-- Last Page --}}
             <li class="page-item {{ !$paginator->hasMorePages() ? 'disabled' : '' }}">
                 @if ($paginator->hasMorePages())
-                    <a class="page-link" href="{{ $paginator->url($last) }}" aria-label="Last page" title="Last page"><i class="fa-solid fa-angles-right" aria-hidden="true"></i></a>
+                    <a class="page-link d-inline-flex align-items-center justify-content-center" href="{{ $paginator->url($last) }}" aria-label="Last page" title="Last page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg></a>
                 @else
-                    <span class="page-link" aria-hidden="true" title="Last page"><i class="fa-solid fa-angles-right"></i></span>
+                    <span class="page-link d-inline-flex align-items-center justify-content-center" aria-hidden="true" title="Last page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg></span>
                 @endif
             </li>
         </ul>

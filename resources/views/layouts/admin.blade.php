@@ -397,7 +397,7 @@
                         <span>Module Manager</span>
                     </a>
                 @endif
-                @php $settingsActive = request()->routeIs('admin.settings.*') || request()->routeIs('admin.profile.*'); @endphp
+                @php $settingsActive = request()->routeIs('admin.settings.*') || request()->routeIs('admin.smtp.*') || request()->routeIs('admin.profile.*'); @endphp
                 <a class="sidebar-item has-submenu {{ $settingsActive ? 'active expanded' : '' }}"
                    href="{{ route('admin.settings.index') }}"
                    data-bs-target="#menuSettings"
@@ -413,6 +413,14 @@
                             <a href="{{ route('admin.settings.index') }}" class="sidebar-subitem {{ request()->routeIs('admin.settings.index') ? 'active' : '' }}">
                                 <span class="subitem-bullet"></span>
                                 <span>Website Settings</span>
+                            </a>
+                        </li>
+                        @endif
+                        @if(\App\Support\ModuleManager::canAccess('smtp'))
+                        <li>
+                            <a href="{{ route('admin.smtp.index') }}" class="sidebar-subitem {{ request()->routeIs('admin.smtp.*') ? 'active' : '' }}">
+                                <span class="subitem-bullet"></span>
+                                <span>SMTP Settings</span>
                             </a>
                         </li>
                         @endif

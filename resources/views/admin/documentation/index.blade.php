@@ -229,8 +229,8 @@
 <div class="doc-hero mb-4">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-3">
-            <div class="doc-hero-icon">
-                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            <div class="doc-hero-icon" style="background: #ffffff; border: 1px solid var(--apex-border, #e2e8f0); padding: 6px;">
+                <img src="{{ asset('backend/assets/images/sayo.svg') }}" alt="Sayo Bright Future" width="36" height="36" style="width: 100%; height: 100%; object-fit: contain; display: block;">
             </div>
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
@@ -246,9 +246,7 @@
                 </p>
             </div>
         </div>
-        <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary bg-body">
-            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to Dashboard
-        </a>
+        @include('admin.partials.back-button', ['url' => route('admin.dashboard'), 'label' => 'Back to Dashboard', 'sm' => true])
     </div>
 </div>
 
@@ -380,24 +378,34 @@
                             <td class="small"><code>banner_image</code> sets the banner; ACF tabs (<em>Intro</em>, <em>Care Details</em>, <em>Process Steps</em>) populate care pillars and numbered steps.</td>
                         </tr>
                         <tr class="doc-filter-row">
-                            <td><span class="doc-route-pill">/services</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/services/{category}/{slug}</span></td>
+                            <td><span class="doc-route-pill">/services</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/services/{slug}</span></td>
                             <td class="small fw-semibold">Pages &rarr; Our Services + Services Module</td>
-                            <td class="small"><code>/services</code> lists published services (9 per page with pagination). Each service detail page uses <code>banner_image</code>, <code>image</code>, summary, rich description, and ACF <em>Service Details</em> tabs (<em>General</em> + <em>Gallery</em>).</td>
+                            <td class="small"><code>/services</code> lists published services (9 per page with pagination). Each service detail page renders 5 sections: 1920&times;480 <code>banner_image</code>, overview + thumbnail + check-icon inclusions, 3-step process, draggable Swiper <em>Gallery</em> slider, and shared CTA.</td>
                         </tr>
                         <tr class="doc-filter-row">
                             <td><span class="doc-route-pill">/blog</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/blog/{category}/{slug}</span></td>
                             <td class="small fw-semibold">Blog Module + Categories/Tags</td>
-                            <td class="small"><code>/blog</code> lists articles with category filters (12 per page). Single articles render <code>banner_image</code>, featured image, tags, and ACF <em>Article Details</em> Gallery.</td>
+                            <td class="small"><code>/blog</code> lists articles with category, tag &amp; keyword search filters (12 per page). Single articles feature a sticky 2-column layout, author/date/read-time bar, multi-image Swiper slider, Search, 5 Related Articles, Categories, and Tags.</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/gallery</span></td>
+                            <td class="small fw-semibold">Pages &rarr; Gallery (ACF Gallery)</td>
+                            <td class="small">Renders images from the <em>Gallery Page Section</em> ACF gallery field with 20-item AJAX <strong>Load More</strong>, Fancybox v5 lightbox popup, and dynamic pagination canonical URLs.</td>
                         </tr>
                         <tr class="doc-filter-row">
                             <td><span class="doc-route-pill">/faqs</span></td>
                             <td class="small fw-semibold">Pages &rarr; FAQs + FAQs Module</td>
-                            <td class="small">Page record controls banner/intro/sidebar CTA; FAQs module items render in the accordion ordered by drag-and-drop <code>sort_order</code>.</td>
+                            <td class="small">Page record controls banner/intro/sidebar CTA; FAQs module items render in a paginated card accordion (8 per page) ordered by drag-and-drop <code>sort_order</code>.</td>
                         </tr>
                         <tr class="doc-filter-row">
                             <td><span class="doc-route-pill">/contact</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/thank-you</span></td>
                             <td class="small fw-semibold">Pages &rarr; Contact / Thank You + Leads</td>
-                            <td class="small">Contact submissions save directly to <strong>Leads</strong> (<code>inquiries</code>) with CSV export; <code>/thank-you</code> renders the editable Thank You page.</td>
+                            <td class="small">3 separate frontend lead forms (<strong>Contact Form</strong>, <strong>Get In Touch Form</strong>, <strong>Service Inquiry Form</strong>) with live inline validation &amp; AJAX spinner save to <strong>Leads</strong> (<code>inquiries.form_name</code>) and redirect to the ACF-powered split-card <code>/thank-you</code> page.</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/{slug}</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/privacy</span></td>
+                            <td class="small fw-semibold">Pages &rarr; Default / Legal Templates</td>
+                            <td class="small"><code>banner_image</code> and <strong>Banner Content</strong> (<code>banner_content</code>) render inside the top hero banner; main WYSIWYG <code>content</code> renders in its own body section below the banner (with check-icon list styling for <code>ul li</code>), followed by optional Swiper gallery and shared CTA.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -423,7 +431,7 @@
                             </li>
                             <li class="doc-filter-row">
                                 <span class="doc-feature-icon"><i class="fa-solid fa-columns" aria-hidden="true"></i></span>
-                                <div><strong>Footer Columns:</strong> Managed via <em>Footer Column 1 (Quick Links)</em> and <em>Footer Column 2 (Services)</em>.</div>
+                                <div><strong>Footer Columns &amp; Copyright:</strong> Managed via <em>Footer Column 1 (Quick Links)</em>, <em>Footer Column 2 (Services)</em>, and <em>Footer Copyright Menu</em> (<code>footer_copyright</code>).</div>
                             </li>
                         </ul>
                     </div>
@@ -570,6 +578,16 @@
                                 <td class="small">Sanitizes and renders rich HTML content safely in Blade views.</td>
                             </tr>
                             <tr class="doc-filter-row">
+                                <td><code>routes/web.php</code> &amp; <code>routes/admin.php</code></td>
+                                <td class="small text-muted"><code>bootstrap/app.php</code></td>
+                                <td class="small"><strong>Split Routing:</strong> <code>routes/web.php</code> contains public frontend routes only; <code>routes/admin.php</code> contains all auth &amp; protected <code>/admin/*</code> backend routes (registered in <code>bootstrap/app.php</code> via <code>then:</code>).</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>SmtpSetting::applyConfig()</code></td>
+                                <td class="small text-muted"><code>app/Models/SmtpSetting.php</code></td>
+                                <td class="small">Applies dynamic encrypted SMTP credentials from <code>smtp_settings</code> at boot and before lead notification / test emails (<code>/admin/smtp</code>).</td>
+                            </tr>
+                            <tr class="doc-filter-row">
                                 <td><code>ReorderController</code></td>
                                 <td class="small text-muted"><code>app/Http/Controllers/Admin/ReorderController.php</code></td>
                                 <td class="small">Handles drag-and-drop <code>sort_order</code> persistence via <code>POST /admin/reorder/{module}</code>.</td>
@@ -605,7 +623,7 @@
                             <tr class="doc-filter-row">
                                 <td><code>pages</code></td>
                                 <td class="small"><code>App\Models\Page</code></td>
-                                <td class="small"><code>title</code>, <code>slug</code>, <code>original_slug</code>, <code>subtitle</code>, <code>template</code>, <code>banner_image</code>, SEO/OG/Twitter fields, <code>sort_order</code>, soft deletes.</td>
+                                <td class="small"><code>title</code>, <code>slug</code>, <code>original_slug</code>, <code>subtitle</code>, <code>template</code>, <code>banner_image</code>, <code>banner_content</code>, <code>content</code>, SEO/OG/Twitter fields, <code>sort_order</code>, soft deletes.</td>
                             </tr>
                             <tr class="doc-filter-row">
                                 <td><code>services</code></td>
@@ -625,7 +643,7 @@
                             <tr class="doc-filter-row">
                                 <td><code>menus</code> &amp; <code>menu_items</code></td>
                                 <td class="small"><code>Menu</code> / <code>MenuItem</code></td>
-                                <td class="small"><code>location</code> (<code>header</code>, <code>footer_quick</code>, <code>footer_services</code>), nested <code>parent_id</code>, <code>css_class</code>, polymorphic <code>model_id</code>.</td>
+                                <td class="small"><code>location</code> (<code>header</code>, <code>footer_quick</code>, <code>footer_services</code>, <code>footer_copyright</code>), nested <code>parent_id</code>, <code>css_class</code>, polymorphic <code>model_id</code>.</td>
                             </tr>
                             <tr class="doc-filter-row">
                                 <td><code>acf_field_groups</code>, <code>acf_fields</code>, <code>acf_field_values</code>, <code>acf_options_pages</code></td>
@@ -633,9 +651,9 @@
                                 <td class="small">Dynamic custom field definitions, location rules, repeater/gallery/tab structures, and polymorphic entity values.</td>
                             </tr>
                             <tr class="doc-filter-row">
-                                <td><code>terms</code>, <code>media</code>, <code>settings</code>, <code>inquiries</code></td>
-                                <td class="small"><code>Term</code>, <code>Media</code>, <code>Setting</code>, <code>Inquiry</code></td>
-                                <td class="small">Taxonomies (<code>service_category</code>, <code>blog_category</code>, <code>blog_tag</code>), Media Library metadata, system/module JSON settings, and contact leads.</td>
+                                <td><code>terms</code>, <code>media</code>, <code>settings</code>, <code>smtp_settings</code>, <code>inquiries</code></td>
+                                <td class="small"><code>Term</code>, <code>Media</code>, <code>Setting</code>, <code>SmtpSetting</code>, <code>Inquiry</code></td>
+                                <td class="small">Taxonomies, Media Library metadata, system/module JSON settings, encrypted dynamic SMTP config, and leads separated by <code>form_name</code>.</td>
                             </tr>
                         </tbody>
                     </table>

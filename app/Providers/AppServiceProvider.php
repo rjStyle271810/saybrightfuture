@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
+        // Apply dynamic SMTP settings from database if active
+        \App\Models\SmtpSetting::applyConfig();
+
         // Share global ACF options and normalized site brand data with all views (memoized once per HTTP request)
         View::composer('*', function ($view) {
             $req = request();
@@ -59,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
         // Share active navigation menus with all frontend views
         View::composer('frontend.layout', function ($view) {
             try {
-                $menus = Menu::whereIn('location', ['header', 'footer_quick', 'footer_services'])
+                $menus = Menu::whereIn('location', ['header', 'footer_quick', 'footer_services', 'footer_copyright'])
                     ->where('is_active', true)
                     ->with(['items.page', 'items.service'])
                     ->get()
@@ -68,8 +71,9 @@ class AppServiceProvider extends ServiceProvider
                 $headerMenu = $menus->get('header');
                 $footerQuickMenu = $menus->get('footer_quick');
                 $footerServicesMenu = $menus->get('footer_services');
+                $footerCopyrightMenu = $menus->get('footer_copyright');
 
-                $view->with(compact('headerMenu', 'footerQuickMenu', 'footerServicesMenu'));
+                $view->with(compact('headerMenu', 'footerQuickMenu', 'footerServicesMenu', 'footerCopyrightMenu'));
             } catch (\Throwable $e) {
                 // Fallback gracefully if database is unreachable
             }

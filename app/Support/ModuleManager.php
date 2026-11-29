@@ -83,6 +83,11 @@ class ModuleManager
                 'description' => 'Manage core website settings and configuration.',
                 'features' => [],
             ],
+            'smtp' => [
+                'label' => 'SMTP / Email Settings',
+                'description' => 'Configure dynamic SMTP server credentials and email notifications.',
+                'features' => [],
+            ],
             'documentation' => [
                 'label' => 'Documentation',
                 'description' => 'View CMS architecture and usage documentation.',

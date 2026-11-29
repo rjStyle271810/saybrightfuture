@@ -45,6 +45,7 @@
                         <option value="header">Main Header Navigation</option>
                         <option value="footer_quick">Footer Column 1 (Quick Links)</option>
                         <option value="footer_services">Footer Column 2 (Services)</option>
+                        <option value="footer_copyright">Footer Copyright Menu</option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -210,6 +211,7 @@
                                 <option value="header" {{ $currentMenu->location === 'header' ? 'selected' : '' }}>Main Header Navigation</option>
                                 <option value="footer_quick" {{ $currentMenu->location === 'footer_quick' ? 'selected' : '' }}>Footer Column 1 (Quick Links)</option>
                                 <option value="footer_services" {{ $currentMenu->location === 'footer_services' ? 'selected' : '' }}>Footer Column 2 (Services)</option>
+                                <option value="footer_copyright" {{ $currentMenu->location === 'footer_copyright' ? 'selected' : '' }}>Footer Copyright Menu</option>
                             </select>
                         </div>
                     </div>

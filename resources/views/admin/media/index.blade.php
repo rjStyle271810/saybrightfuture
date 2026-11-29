@@ -136,8 +136,17 @@
                         @endforeach
                     </div>
 
-                    <div class="mt-4">
-                        {{ $mediaItems->links('vendor.pagination.admin-compact') }}
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+                        <div class="small text-muted">
+                            @if($mediaItems->total() > 0)
+                                Showing {{ $mediaItems->firstItem() }}&ndash;{{ $mediaItems->lastItem() }} of {{ $mediaItems->total() }} items
+                            @else
+                                0 items
+                            @endif
+                        </div>
+                        @if($mediaItems->hasPages())
+                            <div>{{ $mediaItems->links('vendor.pagination.admin-compact') }}</div>
+                        @endif
                     </div>
                 @endif
             </div>

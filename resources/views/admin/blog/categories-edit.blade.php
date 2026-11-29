@@ -9,7 +9,7 @@
         <div class="apex-card">
             <div class="apex-card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 mb-0 fw-bold">Edit Category: {{ $category->name }}</h2>
-                <a href="{{ route('admin.blog.categories') }}" class="btn btn-sm btn-outline-secondary">Back to Categories</a>
+                @include('admin.partials.back-button', ['url' => route('admin.blog.categories'), 'label' => 'Back to Categories', 'sm' => true])
             </div>
             <div class="apex-card-body p-4">
                 <form method="POST" action="{{ route('admin.blog.categories.update', $category) }}">

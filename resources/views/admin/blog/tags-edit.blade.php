@@ -9,7 +9,7 @@
         <div class="apex-card">
             <div class="apex-card-header d-flex justify-content-between align-items-center">
                 <h2 class="h6 mb-0 fw-bold">Edit Tag: {{ $tag->name }}</h2>
-                <a href="{{ route('admin.blog.tags') }}" class="btn btn-sm btn-outline-secondary">Back to Tags</a>
+                @include('admin.partials.back-button', ['url' => route('admin.blog.tags'), 'label' => 'Back to Tags', 'sm' => true])
             </div>
             <div class="apex-card-body p-4">
                 <form method="POST" action="{{ route('admin.blog.tags.update', $tag) }}">

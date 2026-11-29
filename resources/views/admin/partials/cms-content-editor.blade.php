@@ -55,6 +55,13 @@
         @if($isStructuredPage)
             <input type="hidden" name="content" value="{{ old('content', $record?->content) }}">
         @else
+            @if(!$isService)
+                <div class="mt-3">
+                    <label class="form-label fw-semibold" for="banner_content">Banner Content</label>
+                    <textarea class="form-control" id="banner_content" name="banner_content" rows="2" placeholder="Short intro text displayed inside the top page banner (below the title)">{{ old('banner_content', trim(strip_tags((string) $record?->banner_content))) }}</textarea>
+                    <div class="form-text">Displayed inside the top hero banner. Main page body content below appears in its own section under the banner.</div>
+                </div>
+            @endif
             <div class="mt-3">
                 @include('admin.partials.classic-editor', ['editorName' => $isService ? 'full_description' : 'content', 'editorValue' => $isService ? $record?->full_description : $record?->content])
             </div>

@@ -10,6 +10,9 @@
 
 @section('meta_title', $page?->meta_title ?: 'Our Services')
 @section('meta_description', $page?->meta_description ?: \Illuminate\Support\Str::limit(strip_tags($shortContent), 155))
+@if($services->currentPage() > 1)
+  @section('canonical_url', $services->url($services->currentPage()))
+@endif
 
 @section('content')
 <section class="page-intro section{{ !empty($bannerImgUrl) ? ' has-banner-image' : '' }}"@if(!empty($bannerImgUrl)) style="background-image: url('{{ $bannerImgUrl }}');"@endif>

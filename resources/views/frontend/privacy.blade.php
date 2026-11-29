@@ -17,8 +17,8 @@
         <p class="eyebrow">{{ $page->subtitle }}</p>
       @endif
       <h1>{{ $page?->title ?: 'Privacy Policy' }}</h1>
-      @if($page?->content)
-        <div>{!! \App\Support\RichText::render($page->content) !!}</div>
+      @if(filled($page?->banner_content))
+        <p>{{ $page->banner_content }}</p>
       @else
         <p>Privacy information for website visitors and people making an enquiry.</p>
       @endif
@@ -29,15 +29,19 @@
 <section class="section">
   <div class="wrap">
     <div class="prose stack">
-      <h2>Enquiry details</h2>
-      <p>When you contact us, you may choose to share your name, contact details and what you need help with. Share only what is needed for the enquiry. Contact us by phone if you need to discuss sensitive information.</p>
-      
-      <h2>Website services</h2>
-      <p>This site uses Google Fonts. If you follow the map link, you will open Google Maps, where Google’s privacy practices apply.</p>
-      
-      @if(!empty($site_brand['phone']))
-        <h2>Privacy questions</h2>
-        <p>For questions about your enquiry or how your information is handled, call <a href="tel:{{ $site_brand['phone_raw'] ?? $site_brand['phone'] }}">{{ $site_brand['phone'] }}</a>.</p>
+      @if(filled($page?->content))
+        {!! \App\Support\RichText::render($page->content) !!}
+      @else
+        <h2>Enquiry details</h2>
+        <p>When you contact us, you may choose to share your name, contact details and what you need help with. Share only what is needed for the enquiry. Contact us by phone if you need to discuss sensitive information.</p>
+
+        <h2>Website services</h2>
+        <p>This site uses Google Fonts. If you follow the map link, you will open Google Maps, where Google’s privacy practices apply.</p>
+
+        @if(!empty($site_brand['phone']))
+          <h2>Privacy questions</h2>
+          <p>For questions about your enquiry or how your information is handled, call <a href="tel:{{ $site_brand['phone_raw'] ?? $site_brand['phone'] }}">{{ $site_brand['phone'] }}</a>.</p>
+        @endif
       @endif
     </div>
   </div>

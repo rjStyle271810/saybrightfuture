@@ -59,7 +59,7 @@
 @else
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div class="d-flex flex-wrap align-items-center gap-2">
-        <a href="{{ route('admin.inquiries.index') }}" class="btn btn-sm btn-outline-secondary">&larr; All Forms</a>
+        @include('admin.partials.back-button', ['url' => route('admin.inquiries.index'), 'label' => 'All Forms', 'sm' => true])
         @if(filled($selectedForm ?? null) && $selectedForm !== 'all')
             <span class="badge bg-brand-subtle text-brand border px-2 py-1">{{ $selectedForm }}</span>
         @endif

@@ -7,9 +7,7 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
-            <a href="{{ route('admin.terms.taxonomy', $term->taxonomy) }}" class="text-secondary text-decoration-none small">
-                ← Back to {{ $term->taxonomy_label }}s
-            </a>
+            @include('admin.partials.back-button', ['url' => route('admin.terms.taxonomy', $term->taxonomy), 'label' => 'Back to ' . $term->taxonomy_label . 's', 'sm' => true])
             <span class="text-muted">/</span>
             <span class="badge {{ $term->taxonomy_badge_class }} rounded-pill small">{{ $term->taxonomy_label }}</span>
         </div>

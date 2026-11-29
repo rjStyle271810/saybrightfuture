@@ -292,60 +292,232 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
 }
 
-const form = document.querySelector('#enquiry-form');
-if (form) {
-  const status = document.querySelector('#form-status');
-  const submit = form.querySelector('button[type="submit"]');
-  const service = new URLSearchParams(location.search).get('service');
-  const select = form.elements.namedItem('service');
-  const endpoint = form.dataset.endpoint.trim();
+// ═══ Get In Touch Inquiry Modal ═══
+const inquiryBackdrop = document.getElementById('inquiryModalBackdrop');
+const inquiryModalClose = document.getElementById('inquiryModalClose');
+const modalServiceSelect = document.getElementById('modal-service');
+const modalFormNameInput = document.querySelector('#get-in-touch-form input[name="form_name"]');
 
-  if ([...select.options].some((option) => option.value === service)) {
-    select.value = service;
+function openInquiryModal(serviceSlug = '', formName = 'Get In Touch Form') {
+  if (!inquiryBackdrop) return;
+  if (modalFormNameInput) {
+    modalFormNameInput.value = formName || 'Get In Touch Form';
   }
-  document.querySelector('#form-note').hidden = Boolean(endpoint);
-  if (endpoint) {
-    document.querySelector('#enquiry-title').textContent = 'Send an enquiry.';
-  } else {
-    submit.textContent = 'Check enquiry';
+  if (modalServiceSelect) {
+    if (serviceSlug && [...modalServiceSelect.options].some((o) => o.value === serviceSlug)) {
+      modalServiceSelect.value = serviceSlug;
+    } else if (!serviceSlug) {
+      modalServiceSelect.value = '';
+    }
+  }
+  inquiryBackdrop.hidden = false;
+  requestAnimationFrame(() => inquiryBackdrop.classList.add('is-open'));
+  document.body.style.overflow = 'hidden';
+  const firstInput = inquiryBackdrop.querySelector('input:not([type="hidden"])');
+  if (firstInput) setTimeout(() => firstInput.focus(), 120);
+}
+
+function closeInquiryModal() {
+  if (!inquiryBackdrop) return;
+  inquiryBackdrop.classList.remove('is-open');
+  document.body.style.overflow = '';
+  setTimeout(() => {
+    if (!inquiryBackdrop.classList.contains('is-open')) {
+      inquiryBackdrop.hidden = true;
+    }
+  }, 220);
+}
+
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('[data-open-inquiry-modal]');
+  if (!trigger) return;
+  event.preventDefault();
+  openInquiryModal(
+    trigger.getAttribute('data-service-slug') || '',
+    trigger.getAttribute('data-form-name') || 'Get In Touch Form'
+  );
+});
+
+if (inquiryModalClose) {
+  inquiryModalClose.addEventListener('click', closeInquiryModal);
+}
+
+if (inquiryBackdrop) {
+  inquiryBackdrop.addEventListener('click', (event) => {
+    if (event.target === inquiryBackdrop) closeInquiryModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !inquiryBackdrop.hidden) closeInquiryModal();
+  });
+}
+
+// ═══ Unified AJAX Enquiry Forms with Bootstrap-Style Live Validation ═══
+document.querySelectorAll('.js-ajax-enquiry-form').forEach((form) => {
+  const statusEl = form.querySelector('.form-status');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const endpoint = (form.dataset.endpoint || form.getAttribute('action') || '').trim();
+  const selectEl = form.elements.namedItem('service');
+  const controls = [...form.querySelectorAll('input:not([type="hidden"]), select, textarea')];
+
+  if (form.id === 'enquiry-form' && selectEl) {
+    const urlService = new URLSearchParams(location.search).get('service');
+    if (urlService && [...selectEl.options].some((o) => o.value === urlService)) {
+      selectEl.value = urlService;
+    }
   }
 
-  function updateStatus(message, error = false) {
-    status.classList.toggle('error', error);
-    status.textContent = message;
+  function setStatus(message, isError = false) {
+    if (!statusEl) return;
+    statusEl.classList.toggle('error', isError);
+    statusEl.textContent = message;
   }
+
+  function getErrorMessage(field) {
+    const val = field.value.trim();
+    if (field.hasAttribute('required') && !val) {
+      return field.dataset.msgRequired || 'This field is required.';
+    }
+    if (field.type === 'email' && val) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(val)) {
+        return field.dataset.msgEmail || 'Please enter a valid email address.';
+      }
+    }
+    if (field.type === 'tel' && val) {
+      const digits = val.replace(/\D/g, '');
+      if (!/^[\d\s+\-().]{8,25}$/.test(val) || digits.length < 8) {
+        return field.dataset.msgPhone || 'Please enter a valid phone number (at least 8 digits).';
+      }
+    }
+    return '';
+  }
+
+  function applyFieldState(field, errorMsg, showValid = true) {
+    const group = field.closest('.form-field-group');
+    const feedback = group ? group.querySelector('.invalid-feedback') : null;
+
+    if (errorMsg) {
+      field.classList.add('is-invalid');
+      field.classList.remove('is-valid');
+      if (group) {
+        group.classList.add('has-error');
+        group.classList.remove('has-valid');
+      }
+      if (feedback) {
+        feedback.textContent = errorMsg;
+        feedback.style.display = 'block';
+      }
+      return false;
+    }
+
+    field.classList.remove('is-invalid');
+    if (group) group.classList.remove('has-error');
+    if (feedback) {
+      feedback.textContent = '';
+      feedback.style.display = '';
+    }
+    if (showValid && field.value.trim() !== '') {
+      field.classList.add('is-valid');
+      if (group) group.classList.add('has-valid');
+    } else {
+      field.classList.remove('is-valid');
+      if (group) group.classList.remove('has-valid');
+    }
+    return true;
+  }
+
+  controls.forEach((field) => {
+    const handler = () => {
+      if (form.classList.contains('was-validated') || field.dataset.touched === 'true') {
+        const msg = getErrorMessage(field);
+        applyFieldState(field, msg, true);
+      }
+    };
+    field.addEventListener('input', () => {
+      field.dataset.touched = 'true';
+      handler();
+    });
+    field.addEventListener('change', () => {
+      field.dataset.touched = 'true';
+      handler();
+    });
+    field.addEventListener('blur', () => {
+      field.dataset.touched = 'true';
+      handler();
+    });
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const fields = Object.fromEntries(new FormData(form));
 
-    if (!fields.name.trim() || !fields.message.trim()) {
-      updateStatus('Please enter your name and a short message.', true);
-      form.elements.namedItem(fields.name.trim() ? 'message' : 'name').focus();
+    if (form.dataset.submitting === 'true') return;
+
+    form.classList.add('was-validated');
+    let firstInvalid = null;
+
+    controls.forEach((field) => {
+      field.dataset.touched = 'true';
+      const msg = getErrorMessage(field);
+      const valid = applyFieldState(field, msg, true);
+      if (!valid && !firstInvalid) {
+        firstInvalid = field;
+      }
+    });
+
+    if (firstInvalid) {
+      setStatus('Please correct the highlighted fields below.', true);
+      firstInvalid.focus();
       return;
     }
 
-    if (!endpoint) {
-      updateStatus('Your enquiry is ready. Please call 0402 933 561 to discuss it with our team.');
-      return;
+    const formData = new FormData(form);
+    form.dataset.submitting = 'true';
+    form.classList.add('is-submitting');
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.classList.add('is-loading');
     }
-
-    submit.disabled = true;
-    updateStatus('Sending your enquiry…');
+    setStatus('Sending your enquiry…', false);
 
     try {
+      const csrfToken = formData.get('_token') || '';
       const response = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(fields),
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          ...(csrfToken ? { 'X-CSRF-TOKEN': String(csrfToken) } : {}),
+        },
+        body: formData,
       });
-      if (!response.ok) throw new Error('Enquiry delivery failed');
-      form.reset();
-      updateStatus('Thank you. Your enquiry has been sent.');
-    } catch {
-      updateStatus('Your enquiry could not be sent. Please try again or call 0402 933 561.', true);
-    } finally {
-      submit.disabled = false;
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.success) {
+        if (data?.errors && typeof data.errors === 'object') {
+          Object.entries(data.errors).forEach(([name, msgs]) => {
+            const target = form.elements.namedItem(name);
+            if (target && Array.isArray(msgs) && msgs[0]) {
+              applyFieldState(target, msgs[0], false);
+            }
+          });
+        }
+        const firstError = data?.errors
+          ? Object.values(data.errors).flat()[0]
+          : (data?.message || 'Your enquiry could not be sent. Please check your details and try again.');
+        throw new Error(firstError);
+      }
+
+      setStatus('Enquiry sent! Redirecting…', false);
+      window.location.href = data.redirect || '/thank-you';
+    } catch (err) {
+      setStatus(err.message || 'Your enquiry could not be sent. Please try again.', true);
+      form.dataset.submitting = 'false';
+      form.classList.remove('is-submitting');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('is-loading');
+      }
     }
   });
-}
+});

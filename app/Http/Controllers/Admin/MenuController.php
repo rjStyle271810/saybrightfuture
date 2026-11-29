@@ -196,6 +196,8 @@ class MenuController extends Controller
             'archives' => [
                 'blog' => ['title' => 'Blog', 'url' => route('blog.index')],
                 'faqs' => ['title' => 'FAQs', 'url' => route('faqs')],
+                'gallery' => ['title' => 'Gallery', 'url' => route('gallery')],
+                'staff-portal' => ['title' => 'Staff Portal', 'url' => route('admin.dashboard')],
             ],
             'categories' => $categories,
             'service_categories' => $serviceCategories,

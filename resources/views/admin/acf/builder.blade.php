@@ -101,7 +101,7 @@
                        required>
             </div>
             <div class="d-flex align-items-center gap-2">
-                <a href="{{ route('admin.acf.index') }}" class="btn btn-light border d-inline-flex align-items-center px-3" style="height: 44px;">Back to List</a>
+                @include('admin.partials.back-button', ['url' => route('admin.acf.index'), 'label' => 'Back to List'])
                 <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center px-3" style="height: 44px;" onclick="acfAddField()">+ Add Field</button>
                 <button type="submit" class="btn btn-brand d-inline-flex align-items-center px-4" style="height: 44px;">Save Changes</button>
             </div>

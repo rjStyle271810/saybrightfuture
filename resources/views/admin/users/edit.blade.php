@@ -39,7 +39,7 @@
                     <h6 class="fw-bold m-0">User Profile &amp; Role Assignment</h6>
                     <small class="text-muted">Configure staff access credentials, role permissions, and contact details</small>
                 </div>
-                <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-light border">← Back to Users</a>
+                @include('admin.partials.back-button', ['url' => route('admin.users.index'), 'label' => 'Back to Users', 'sm' => true])
             </div>
             <div class="apex-card-body p-4">
                 <form method="POST" action="{{ route('admin.users.update', $user) }}">

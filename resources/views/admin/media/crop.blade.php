@@ -35,7 +35,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <a href="{{ route('admin.media.index') }}" class="btn btn-sm btn-light border mb-2">← Back to Media Library</a>
+        @include('admin.partials.back-button', ['url' => route('admin.media.index'), 'label' => 'Back to Media Library', 'sm' => true, 'class' => 'mb-2'])
         <h5 class="fw-bold m-0">Cropping: {{ $media->title }}</h5>
         <small class="text-muted">Drag or resize the selection anywhere across the image to crop</small>
     </div>

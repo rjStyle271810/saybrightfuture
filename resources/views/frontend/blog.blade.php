@@ -101,7 +101,7 @@
             <h2>Need support or practical home cleaning?</h2>
             <p>Reach out to our friendly team and we’ll talk through the right options for your home.</p>
         </div>
-        <a class="button" href="{{ route('contact') }}">Get in Touch</a>
+        <a class="button bright" href="{{ route('contact') }}" data-open-inquiry-modal data-form-name="Get In Touch Form">Get in Touch</a>
     </div>
 </section>
 @endsection

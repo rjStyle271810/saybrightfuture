@@ -120,6 +120,8 @@
 
 @include('frontend.partials.footer')
 
+@include('frontend.partials.inquiry-modal')
+
 @if(!empty($customJs) && is_string($customJs))
 <script type="text/javascript">
 document.addEventListener('DOMContentLoaded', function() {
