@@ -15,7 +15,9 @@ class AuthController extends Controller
     public function showLogin(Request $request)
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return Auth::user()->canAccessAdmin()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('home');
         }
 
         $savedEmail = null;
@@ -79,6 +81,10 @@ class AuthController extends Controller
                 ));
             } else {
                 Cookie::queue(Cookie::forget(self::SAVED_LOGIN_COOKIE));
+            }
+
+            if (!$user->canAccessAdmin()) {
+                return redirect()->route('home')->with('success', 'Welcome back, ' . $user->name . '!');
             }
 
             return redirect()->intended(route('admin.dashboard'))->with('success', 'Welcome back, ' . $user->name . '!');

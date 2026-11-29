@@ -72,7 +72,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/search', SearchController::class)->middleware('throttle:60,1')->name('search');
     Route::post('/reorder/{module}', ReorderController::class)->name('reorder');
-    Route::get('/documentation', [DocumentationController::class, 'index'])->name('documentation');
+    Route::get('/documentation', [DocumentationController::class, 'index'])->middleware('module:documentation')->name('documentation');
 
     // Superadmin Module Manager
     Route::get('/modules', [ModuleController::class, 'index'])->name('modules.index');
@@ -130,10 +130,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     });
 
     // ACF Global Options Pages
-    Route::post('/options/pages', [OptionsController::class, 'storePage'])->name('options.pages.store');
-    Route::delete('/options/pages/{optionsPage}', [OptionsController::class, 'destroyPage'])->name('options.pages.destroy');
-    Route::get('/options/{slug?}', [OptionsController::class, 'index'])->name('options.index');
-    Route::post('/options/{slug?}', [OptionsController::class, 'update'])->name('options.update');
+    Route::middleware('module:options')->group(function () {
+        Route::post('/options/pages', [OptionsController::class, 'storePage'])->name('options.pages.store');
+        Route::delete('/options/pages/{optionsPage}', [OptionsController::class, 'destroyPage'])->name('options.pages.destroy');
+        Route::get('/options/{slug?}', [OptionsController::class, 'index'])->name('options.index');
+        Route::post('/options/{slug?}', [OptionsController::class, 'update'])->name('options.update');
+    });
 
     // FAQs
     Route::middleware('module:faqs')->group(function () {
@@ -185,8 +187,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         });
     }
 
-    Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
-    Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+    Route::middleware('module:settings')->group(function () {
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('/settings', [SettingController::class, 'update'])->name('settings.update');
+    });
 
     // Media Library & File Manager
     Route::middleware('module:media')->group(function () {

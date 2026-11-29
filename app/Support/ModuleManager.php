@@ -73,6 +73,21 @@ class ModuleManager
                 'description' => 'Manage contact form submissions and lead exports.',
                 'features' => [],
             ],
+            'options' => [
+                'label' => 'General Settings',
+                'description' => 'Manage global site options, header, footer, and authentication pages.',
+                'features' => [],
+            ],
+            'settings' => [
+                'label' => 'Website Settings',
+                'description' => 'Manage core website settings and configuration.',
+                'features' => [],
+            ],
+            'documentation' => [
+                'label' => 'Documentation',
+                'description' => 'View CMS architecture and usage documentation.',
+                'features' => [],
+            ],
         ];
     }
 

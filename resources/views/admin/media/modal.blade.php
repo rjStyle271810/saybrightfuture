@@ -82,12 +82,55 @@
     const useImage = document.getElementById('pickerUse');
     const mediaLibraryUrl = @json(route('admin.media.index'));
     let selectedItem = null;
+    let selectedItems = [];
+    let pickerMultiple = false;
+    let excludedPaths = new Set();
     let pickerSession = 0;
 
+    function syncMultiUseButton() {
+        if (!pickerMultiple) return;
+        useImage.disabled = selectedItems.length === 0;
+        useImage.textContent = selectedItems.length > 0
+            ? `Use Selected (${selectedItems.length})`
+            : 'Use Images';
+    }
+
     function inspectImage(item) {
+        if (item && excludedPaths.has(item.dataset.path)) {
+            return;
+        }
+        if (pickerMultiple && item) {
+            const idx = selectedItems.indexOf(item);
+            if (idx >= 0) {
+                selectedItems.splice(idx, 1);
+            } else {
+                selectedItems.push(item);
+            }
+            selectedItem = selectedItems[selectedItems.length - 1] ?? null;
+            mediaItems.forEach(image => {
+                const isSel = selectedItems.includes(image);
+                image.classList.toggle('is-current-image', isSel);
+                image.setAttribute('aria-pressed', String(isSel));
+            });
+            details.hidden = !selectedItem;
+            detailsStatus.textContent = '';
+            if (selectedItem) {
+                document.getElementById('pickerDetailsImage').src = selectedItem.dataset.url;
+                document.getElementById('pickerDetailsName').textContent = selectedItem.dataset.name;
+                detailsTitle.value = selectedItem.dataset.mediaTitle;
+                detailsAlt.value = selectedItem.dataset.alt;
+                const detailsUrl = new URL(mediaLibraryUrl, window.location.href);
+                detailsUrl.searchParams.set('selected', selectedItem.dataset.id);
+                openLibraryDetails.href = detailsUrl.toString();
+            }
+            syncMultiUseButton();
+            return;
+        }
+
         selectedItem = item;
         details.hidden = !item;
         useImage.disabled = !item;
+        useImage.textContent = 'Use image';
         detailsStatus.textContent = '';
         mediaItems.forEach(image => {
             image.classList.toggle('is-current-image', image === item);
@@ -104,6 +147,14 @@
     }
 
     useImage.addEventListener('click', () => {
+        if (pickerMultiple) {
+            if (selectedItems.length > 0) {
+                const paths = selectedItems.map(i => i.dataset.path);
+                const firstUrl = selectedItems[0]?.dataset.url || '';
+                selectMediaForInput(JSON.stringify(paths), firstUrl);
+            }
+            return;
+        }
         if (selectedItem) selectMediaForInput(selectedItem.dataset.path, selectedItem.dataset.url);
     });
 
@@ -141,12 +192,39 @@
     let activeMediaInputTarget = null;
     let activeMediaPreviewTarget = null;
 
-    function openMediaPicker(inputId, previewId) {
+    function openMediaPicker(inputId, previewId, options = {}) {
         activeMediaInputTarget = typeof inputId === 'string' ? document.getElementById(inputId) : inputId;
         activeMediaPreviewTarget = typeof previewId === 'string' ? document.getElementById(previewId) : (previewId || null);
+        pickerMultiple = Boolean(options && options.multiple);
+        excludedPaths = new Set(Array.isArray(options?.excludePaths) ? options.excludePaths : []);
+        selectedItems = [];
         pickerSession++;
         uploadStatus.hidden = true;
-        inspectImage(mediaItems.find(item => item.dataset.path === activeMediaInputTarget?.value) ?? null);
+
+        mediaItems.forEach(item => {
+            const isExcluded = excludedPaths.has(item.dataset.path);
+            item.classList.toggle('is-already-selected', isExcluded);
+            item.classList.remove('is-current-image');
+            item.setAttribute('aria-pressed', 'false');
+            item.setAttribute('aria-disabled', String(isExcluded));
+            const oldBadge = item.querySelector('.media-picker-added-badge');
+            if (isExcluded && !oldBadge) {
+                const badge = document.createElement('span');
+                badge.className = 'media-picker-added-badge';
+                badge.textContent = 'Added';
+                item.querySelector('.media-picker-image')?.append(badge);
+            } else if (!isExcluded && oldBadge) {
+                oldBadge.remove();
+            }
+        });
+
+        if (pickerMultiple) {
+            selectedItem = null;
+            details.hidden = true;
+            syncMultiUseButton();
+        } else {
+            inspectImage(mediaItems.find(item => item.dataset.path === activeMediaInputTarget?.value) ?? null);
+        }
         mediaSearch.value = '';
         filterModalMedia();
         bootstrap.Modal.getOrCreateInstance(mediaPicker).show();

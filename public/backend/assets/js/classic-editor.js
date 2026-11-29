@@ -254,23 +254,78 @@ document.querySelectorAll('[data-editor-sidebar]').forEach(sidebar => {
                 <button type="button" class="editor-panel-btn" data-move="down" title="Move down" aria-label="Move box down">
                     <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
                 </button>
-                <button type="button" class="editor-panel-btn" data-toggle="collapse" title="Toggle panel" aria-label="Toggle box" aria-expanded="true">
-                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-                </button>
             `;
             header.append(controls);
 
             const panelId = panel.dataset.editorPanel;
-            const toggleBtn = controls.querySelector('[data-toggle="collapse"]');
-            const applyCollapsed = (isCollapsed) => {
-                if (body) body.hidden = isCollapsed;
+            const applyCollapsed = (isCollapsed, animate = false) => {
+                if (!body) return;
+                if (!animate) {
+                    body.hidden = isCollapsed;
+                    panel.classList.toggle('is-collapsed', isCollapsed);
+                    header.setAttribute('aria-expanded', String(!isCollapsed));
+                    return;
+                }
+
+                body.style.overflow = 'hidden';
+                if (isCollapsed) {
+                    const startH = body.scrollHeight;
+                    body.style.height = startH + 'px';
+                    body.style.opacity = '1';
+                    body.offsetHeight;
+                    body.style.transition = 'height 220ms ease, opacity 180ms ease';
+                    requestAnimationFrame(() => {
+                        body.style.height = '0px';
+                        body.style.opacity = '0';
+                    });
+                    body.addEventListener('transitionend', function handler(e) {
+                        if (e.propertyName !== 'height') return;
+                        body.removeEventListener('transitionend', handler);
+                        body.hidden = true;
+                        body.style.height = '';
+                        body.style.overflow = '';
+                        body.style.transition = '';
+                        body.style.opacity = '';
+                    });
+                } else {
+                    body.hidden = false;
+                    const targetH = body.scrollHeight;
+                    body.style.height = '0px';
+                    body.style.opacity = '0';
+                    body.offsetHeight;
+                    body.style.transition = 'height 220ms ease, opacity 180ms ease';
+                    requestAnimationFrame(() => {
+                        body.style.height = targetH + 'px';
+                        body.style.opacity = '1';
+                    });
+                    body.addEventListener('transitionend', function handler(e) {
+                        if (e.propertyName !== 'height') return;
+                        body.removeEventListener('transitionend', handler);
+                        body.style.height = '';
+                        body.style.overflow = '';
+                        body.style.transition = '';
+                        body.style.opacity = '';
+                    });
+                }
                 panel.classList.toggle('is-collapsed', isCollapsed);
-                toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+                header.setAttribute('aria-expanded', String(!isCollapsed));
             };
 
             if (panelId && collapsedSet.has(panelId)) {
-                applyCollapsed(true);
+                applyCollapsed(true, false);
+            } else {
+                header.setAttribute('aria-expanded', 'true');
             }
+
+            panel._toggleCollapse = () => {
+                const nextState = !panel.classList.contains('is-collapsed');
+                applyCollapsed(nextState, true);
+                if (panelId) {
+                    if (nextState) collapsedSet.add(panelId);
+                    else collapsedSet.delete(panelId);
+                    saveCollapsed();
+                }
+            };
 
             controls.addEventListener('click', event => {
                 const btn = event.target.closest('button');
@@ -283,14 +338,6 @@ document.querySelectorAll('[data-editor-sidebar]').forEach(sidebar => {
                 } else if (btn.dataset.move === 'down' && panel.nextElementSibling) {
                     panel.nextElementSibling.after(panel);
                     saveOrder();
-                } else if (btn.dataset.toggle === 'collapse') {
-                    const nextState = !panel.classList.contains('is-collapsed');
-                    applyCollapsed(nextState);
-                    if (panelId) {
-                        if (nextState) collapsedSet.add(panelId);
-                        else collapsedSet.delete(panelId);
-                        saveCollapsed();
-                    }
                 }
             });
         }
@@ -333,11 +380,16 @@ document.querySelectorAll('[data-editor-sidebar]').forEach(sidebar => {
         function stop(event) {
             if (pointer !== event.pointerId) return;
             pointer = null;
+            const wasDragging = dragging;
             const target = dropTarget;
             clearDropMarker();
             panel.classList.remove('editor-panel-dragging');
             dragging = false;
 
+            if (event.type === 'pointerup' && !wasDragging && !event.target.closest('button, a, input, select')) {
+                panel._toggleCollapse?.();
+                return;
+            }
             if (event.type !== 'pointerup' || !target) return;
             if (dropAfter) target.after(panel);
             else target.before(panel);

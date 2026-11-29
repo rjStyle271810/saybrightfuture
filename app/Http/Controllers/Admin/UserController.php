@@ -19,6 +19,7 @@ class UserController extends Controller
         $dir = strtolower((string) $request->query('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
 
         $query = User::query()
+            ->whereIn('role', ['superadmin', 'admin', 'editor', 'author'])
             ->when(filled($role), fn ($q) => $q->where('role', $role));
 
         if ($sort === 'name') {

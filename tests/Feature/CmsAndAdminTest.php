@@ -110,7 +110,10 @@ class CmsAndAdminTest extends TestCase
      */
     public function test_subscriber_denied_access_to_admin(): void
     {
-        $subscriber = User::where('role', 'subscriber')->first();
+        $subscriber = User::where('role', 'subscriber')->first() ?? User::factory()->make([
+            'role' => 'subscriber',
+            'status' => 'active',
+        ]);
 
         $this->actingAs($subscriber);
 

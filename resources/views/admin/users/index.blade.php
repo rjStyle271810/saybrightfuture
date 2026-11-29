@@ -31,7 +31,7 @@
                 @endforeach
                 <select name="role" class="form-select form-select-sm" style="width: 160px;" aria-label="Filter by role" onchange="this.form.submit()">
                     <option value="">All Roles</option>
-                    @foreach(['superadmin' => 'Superadmin', 'admin' => 'Admin', 'editor' => 'Editor', 'author' => 'Author', 'subscriber' => 'Subscriber'] as $rVal => $rLabel)
+                    @foreach(['superadmin' => 'Superadmin', 'admin' => 'Admin', 'editor' => 'Editor', 'author' => 'Author'] as $rVal => $rLabel)
                         <option value="{{ $rVal }}" @selected(($role ?? '') === $rVal)>{{ $rLabel }}</option>
                     @endforeach
                 </select>

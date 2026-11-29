@@ -219,8 +219,12 @@
             // Gallery Controls
             window.acfAddGalleryImages = function(fieldId) {
                 const trigger = document.getElementById(fieldId + '_trigger');
+                const grid = document.getElementById(fieldId + '_grid');
+                const existingPaths = grid
+                    ? Array.from(grid.querySelectorAll('input[type="hidden"]')).map(el => el.value).filter(Boolean)
+                    : [];
                 if (typeof openMediaPicker === 'function') {
-                    openMediaPicker(trigger, null);
+                    openMediaPicker(trigger, null, { multiple: true, excludePaths: existingPaths });
                 } else {
                     const url = prompt('Enter image URL or relative path:');
                     if (url) {
@@ -231,44 +235,54 @@
             };
 
             window.acfHandleGalleryImagePicked = function(input, fieldId) {
-                const path = input.value;
-                if (!path) return;
+                const rawVal = (input.value || '').trim();
+                if (!rawVal) return;
+
+                let paths = [rawVal];
+                if (rawVal.startsWith('[')) {
+                    try {
+                        const parsed = JSON.parse(rawVal);
+                        if (Array.isArray(parsed)) paths = parsed;
+                    } catch (e) {}
+                }
+
                 const grid = document.getElementById(fieldId + '_grid');
                 const wrapper = document.getElementById(fieldId + '_gallery');
                 const inputName = wrapper.dataset.galleryName;
+                const assetBase = @json(rtrim(asset('/'), '/') . '/');
 
-                // Check for duplicates
-                const existing = grid.querySelectorAll('input[type="hidden"]');
-                for (let el of existing) {
-                    if (el.value === path) {
-                        input.value = '';
-                        return;
+                paths.forEach(path => {
+                    if (!path) return;
+                    const existing = grid.querySelectorAll('input[type="hidden"]');
+                    for (let el of existing) {
+                        if (el.value === path) return;
                     }
-                }
 
-                const item = document.createElement('div');
-                item.className = 'acf-gallery-item position-relative border rounded-2 overflow-hidden shadow-xs bg-light';
-                item.setAttribute('draggable', 'true');
-                item.style.width = '86px';
-                item.style.height = '86px';
-                item.style.cursor = 'move';
-                item.dataset.path = path;
+                    const item = document.createElement('div');
+                    item.className = 'acf-gallery-item position-relative border rounded-2 overflow-hidden shadow-xs bg-light';
+                    item.setAttribute('draggable', 'true');
+                    item.style.width = '86px';
+                    item.style.height = '86px';
+                    item.style.cursor = 'move';
+                    item.dataset.path = path;
 
-                const fullSrc = path.startsWith('http') || path.startsWith('/') ? path : '/' + path;
+                    const fullSrc = path.startsWith('http') || path.startsWith('/') ? path : assetBase + path.replace(/^\/+/, '');
 
-                item.innerHTML = `
-                    <img src="${fullSrc}" alt="Gallery thumbnail" class="w-100 h-100 object-fit-cover">
-                    <input type="hidden" name="${inputName}[]" value="${path}">
-                    <button type="button"
-                            class="btn btn-danger position-absolute top-0 end-0 p-0 rounded-circle d-flex align-items-center justify-content-center m-1 shadow-sm"
-                            style="width: 18px; height: 18px; font-size: 12px; line-height: 1;"
-                            onclick="this.closest('.acf-gallery-item').remove()"
-                            title="Remove image">&times;</button>
-                    <span class="position-absolute bottom-0 start-0 bg-dark bg-opacity-75 text-white px-1 font-monospace" style="font-size: 0.6rem;">⠿</span>
-                `;
+                    item.innerHTML = `
+                        <img src="${fullSrc}" alt="Gallery thumbnail" class="w-100 h-100 object-fit-cover">
+                        <input type="hidden" name="${inputName}[]" value="${path}">
+                        <button type="button"
+                                class="btn btn-danger position-absolute top-0 end-0 p-0 rounded-circle d-flex align-items-center justify-content-center m-1 shadow-sm"
+                                style="width: 18px; height: 18px; font-size: 12px; line-height: 1;"
+                                onclick="this.closest('.acf-gallery-item').remove()"
+                                title="Remove image">&times;</button>
+                        <span class="position-absolute bottom-0 start-0 bg-dark bg-opacity-75 text-white px-1 font-monospace" style="font-size: 0.6rem;">⠿</span>
+                    `;
 
-                acfBindGalleryDrag(item);
-                grid.appendChild(item);
+                    acfBindGalleryDrag(item);
+                    grid.appendChild(item);
+                });
+
                 input.value = '';
             };
 
