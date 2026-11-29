@@ -28,8 +28,15 @@ class AppServiceProvider extends ServiceProvider
     {
         Schema::defaultStringLength(191);
 
-        // Share global ACF options and normalized site brand data with all views
+        // Share global ACF options and normalized site brand data with all views (memoized once per HTTP request)
         View::composer('*', function ($view) {
+            $req = request();
+            if ($req->attributes->has('sbf_site_options') && $req->attributes->has('sbf_site_brand')) {
+                $view->with('site_options', $req->attributes->get('sbf_site_options'));
+                $view->with('site_brand', $req->attributes->get('sbf_site_brand'));
+                return;
+            }
+
             try {
                 if (Schema::hasTable('acf_field_values')) {
                     $options = \App\Models\AcfFieldValue::where('entity_type', 'option')
@@ -44,8 +51,12 @@ class AppServiceProvider extends ServiceProvider
                 $options = [];
             }
 
+            $siteBrand = $this->buildSiteBrand($options);
+            $req->attributes->set('sbf_site_options', $options);
+            $req->attributes->set('sbf_site_brand', $siteBrand);
+
             $view->with('site_options', $options);
-            $view->with('site_brand', $this->buildSiteBrand($options));
+            $view->with('site_brand', $siteBrand);
         });
 
         // Share active navigation menus with all frontend views

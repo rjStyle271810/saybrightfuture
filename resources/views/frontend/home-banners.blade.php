@@ -4,9 +4,14 @@
     @endphp
     @if($hasSlider)
         @push('styles')
-            <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
-            <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/fontawesome.min.css') }}">
-            <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/solid.min.css') }}">
+            <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}" media="print" onload="this.media='all'">
+            <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/fontawesome.min.css') }}" media="print" onload="this.media='all'">
+            <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/solid.min.css') }}" media="print" onload="this.media='all'">
+            <noscript>
+                <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
+                <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/fontawesome.min.css') }}">
+                <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/solid.min.css') }}">
+            </noscript>
         @endpush
     @endif
     <section class="hero home-banner" aria-label="Homepage banner" @if($hasSlider) data-home-slider @endif>
