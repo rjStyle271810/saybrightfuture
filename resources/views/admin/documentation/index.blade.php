@@ -1,701 +1,688 @@
 @extends('layouts.admin')
 
-@section('title', 'Documentation & Developer Guide')
+@section('title', 'CMS Documentation & Data Flow')
 @section('page-title', 'CMS Documentation')
 
+@push('styles')
+<style>
+    .doc-hero {
+        background: linear-gradient(135deg, rgba(20, 62, 56, 0.06) 0%, rgba(220, 233, 149, 0.16) 100%);
+        border: 1px solid rgba(20, 62, 56, 0.12);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+    }
+    [data-theme="dark"] .doc-hero {
+        background: linear-gradient(135deg, rgba(20, 62, 56, 0.35) 0%, rgba(15, 23, 42, 0.7) 100%);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    .doc-hero-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #143e38;
+        color: #dce995;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+        box-shadow: 0 6px 16px rgba(20, 62, 56, 0.18);
+    }
+    .doc-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+    }
+    .doc-tabs-pill {
+        background: rgba(15, 23, 42, 0.05);
+        padding: 4px;
+        border-radius: 10px;
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    [data-theme="dark"] .doc-tabs-pill {
+        background: rgba(255, 255, 255, 0.06);
+    }
+    .doc-tabs-pill .nav-link {
+        border-radius: 8px;
+        padding: 0.5rem 0.95rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: inherit;
+        opacity: 0.78;
+        transition: all 0.15s ease;
+    }
+    .doc-tabs-pill .nav-link.active {
+        background: #143e38;
+        color: #fff;
+        opacity: 1;
+        box-shadow: 0 2px 8px rgba(20, 62, 56, 0.25);
+    }
+    .doc-search-wrap {
+        position: relative;
+        min-width: 250px;
+        max-width: 340px;
+        flex: 1 1 250px;
+    }
+    .doc-search-wrap i {
+        position: absolute;
+        left: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0.55;
+        font-size: 0.82rem;
+        pointer-events: none;
+    }
+    .doc-search-wrap input {
+        padding-left: 2.2rem;
+        border-radius: 9px;
+        font-size: 0.85rem;
+    }
+    .doc-section-badge {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: rgba(20, 62, 56, 0.1);
+        color: #143e38;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    [data-theme="dark"] .doc-section-badge {
+        background: rgba(220, 233, 149, 0.16);
+        color: #dce995;
+    }
+    .doc-route-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.22rem 0.55rem;
+        border-radius: 6px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: rgba(20, 62, 56, 0.08);
+        color: #143e38;
+        border: 1px solid rgba(20, 62, 56, 0.14);
+    }
+    [data-theme="dark"] .doc-route-pill {
+        background: rgba(220, 233, 149, 0.12);
+        color: #dce995;
+        border-color: rgba(220, 233, 149, 0.22);
+    }
+    .doc-source-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.24rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: rgba(59, 130, 246, 0.08);
+        color: #1d4ed8;
+    }
+    [data-theme="dark"] .doc-source-pill {
+        background: rgba(96, 165, 250, 0.14);
+        color: #93c5fd;
+    }
+    .doc-flow-arrow {
+        color: #143e38;
+        opacity: 0.45;
+        margin: 0 0.25rem;
+    }
+    [data-theme="dark"] .doc-flow-arrow {
+        color: #dce995;
+    }
+    .doc-feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.75rem;
+    }
+    .doc-feature-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding: 0.65rem 0.8rem;
+        border-radius: 9px;
+        background: rgba(15, 23, 42, 0.025);
+        border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] .doc-feature-list li {
+        background: rgba(255, 255, 255, 0.03);
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+    .doc-feature-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: rgba(20, 62, 56, 0.1);
+        color: #143e38;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    [data-theme="dark"] .doc-feature-icon {
+        background: rgba(220, 233, 149, 0.14);
+        color: #dce995;
+    }
+    .doc-spec-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.65rem;
+    }
+    .doc-spec-item {
+        padding: 0.65rem 0.8rem;
+        border-radius: 9px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: rgba(15, 23, 42, 0.02);
+    }
+    [data-theme="dark"] .doc-spec-item {
+        border-color: rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+    }
+    .doc-spec-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.65;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+    }
+    .doc-spec-value {
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+    .doc-table code {
+        font-size: 0.78rem;
+        padding: 0.12rem 0.38rem;
+        border-radius: 5px;
+        background: rgba(15, 23, 42, 0.055);
+    }
+    [data-theme="dark"] .doc-table code {
+        background: rgba(255, 255, 255, 0.09);
+    }
+    .doc-empty-filter {
+        display: none;
+        padding: 1.75rem;
+        text-align: center;
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="vuexy-docs-container">
-    <!-- Vuexy Documentation Hero Header (Matching Image 5) -->
-    <div class="vuexy-docs-hero mb-4 p-4 p-md-5 rounded-4 position-relative overflow-hidden text-start" 
-         style="background: linear-gradient(135deg, rgba(20, 62, 56, 0.08) 0%, rgba(220, 233, 149, 0.15) 100%); border: 1px solid rgba(20, 62, 56, 0.12);">
-        <div class="row align-items-center">
-            <div class="col-lg-8">
-                <span class="badge bg-brand-subtle text-brand fw-bold px-3 py-1 mb-3 rounded-pill text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.08em;">
-                    Enterprise CMS v2.0 &bull; Developer Documentation
-                </span>
-                <h1 class="display-6 fw-bold text-dark mb-2" style="letter-spacing: -0.02em;">
-                    Rapidly build stunning Web Apps with Sayo Bright Future <span style="font-size: 1.8rem;">🚀</span>
-                </h1>
-                <p class="fs-6 text-muted mb-4" style="max-width: 620px; line-height: 1.6;">
-                    Developer friendly, highly customizable &amp; carefully crafted dynamic CMS architecture on Laravel 11, Blade, Bootstrap 5, and MySQL.
+@php
+    $isSuperAdmin = auth()->user()?->isSuperAdmin() ?? false;
+@endphp
+
+<div class="doc-hero mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="doc-hero-icon">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            </div>
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="h5 fw-bold mb-0">CMS Documentation &amp; Data Flow</h1>
+                    @if($isSuperAdmin)
+                        <span class="badge bg-warning text-dark" style="font-size: 0.7rem;">Superadmin View</span>
+                    @else
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">Content Guide</span>
+                    @endif
+                </div>
+                <p class="text-muted small mb-0">
+                    Clear guide to where content is managed in the Admin Panel and how it flows to the live website.
                 </p>
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="#quick-start" class="btn btn-brand px-4 py-2 fw-semibold">
-                        ⚡ Quick Start Guide
-                    </a>
-                    <a href="{{ route('admin.dashboard') }}" class="btn btn-outline-secondary px-4 py-2">
-                        ← Back to Dashboard
-                    </a>
-                </div>
-            </div>
-            <div class="col-lg-4 d-none d-lg-block text-end">
-                <div class="brand-mark mx-auto shadow" style="width: 100px; height: 100px; border-radius: 20px;">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width: 56px; height: 56px;">
-                        <path d="M4 13h16M7 13a5 5 0 0 1 10 0M12 3v3m-7.1-.1L7 8m12.1-2.1L17 8M6 17h12m-9 4h6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </div>
             </div>
         </div>
-    </div>
-
-    <!-- Documentation Quick Search -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-        <div>
-            <h5 class="fw-bold m-0 text-dark">Architecture &amp; Feature Modules</h5>
-            <small class="text-muted">Select any card below to view detailed code references, APIs, and workflows</small>
-        </div>
-        <div class="search-input-group" style="width: 280px;">
-            <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="docSearchInput" class="w-100" placeholder="Filter documentation topics..." oninput="filterDocCards(this.value)">
-        </div>
-    </div>
-
-    <!-- Vuexy Grid of Feature Cards (Matching Image 5) -->
-    <div class="row g-4" id="docCardsContainer">
-        <!-- Card 1: Quick Start -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(239, 68, 68, 0.1); color: #ef4444; font-size: 1.3rem;">
-                            🚀
-                        </div>
-                        <span class="badge bg-light text-muted border">Foundation</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">Quick Start</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Jump-start local development using Artisan CLI, MySQL <code>saybrightfuture</code>, and preconfigured environment variables without touching config files.
-                    </p>
-                </div>
-                <a href="#quick-start-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalQuickStart">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 2: Customize Easily -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(245, 158, 11, 0.1); color: #f59e0b; font-size: 1.3rem;">
-                            🎨
-                        </div>
-                        <span class="badge bg-light text-muted border">Appearance</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">Customize Easily</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Customize the look super easily: 2 logo brand colors (Pine Ink <code>#143e38</code> &amp; Sunrise Lime <code>#dce995</code>), 10 solid colors, 10 gradients, and light/dark modes.
-                    </p>
-                </div>
-                <a href="#appearance-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalAppearance">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 3: Template & Blade Architecture -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(16, 185, 129, 0.1); color: #10b981; font-size: 1.3rem;">
-                            📄
-                        </div>
-                        <span class="badge bg-light text-muted border">Frontend</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">Website Pages &amp; Blades</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Full conversion of 8 static HTML pages into dynamic Laravel Blade views preserving typography, colors, mobile navigation drawer, and design fidelity.
-                    </p>
-                </div>
-                <a href="#blades-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalBlades">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 4: ACF -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(99, 102, 241, 0.1); color: #6366f1; font-size: 1.3rem;">
-                            🗂️
-                        </div>
-                        <span class="badge bg-light text-muted border">ACF Pro</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">ACF</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Custom field groups, text, image, select, and repeater arrays. Includes intelligent location rules matching pages, templates, or services automatically.
-                    </p>
-                </div>
-                <a href="#acf-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalAcf">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 5: Useful Helper Methods -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(14, 165, 233, 0.1); color: #0ea5e9; font-size: 1.3rem;">
-                            ⚡
-                        </div>
-                        <span class="badge bg-light text-muted border">Helpers</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">Useful Helper Methods</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Global <code>get_field($name, $entity)</code>, option fallback <code>get_field($name, 'option')</code>, <code>have_rows()</code>, and <code>get_sub_field()</code> for clean templates.
-                    </p>
-                </div>
-                <a href="#helpers-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalHelpers">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 6: Dynamic Navigation Menus -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(236, 72, 153, 0.1); color: #ec4899; font-size: 1.3rem;">
-                            🧭
-                        </div>
-                        <span class="badge bg-light text-muted border">Menus</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">Dynamic Navigation Menus</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Visual menu builder supporting drag &amp; drop ordering, submenus, theme locations (header, footer columns), and dynamic column titles across all views.
-                    </p>
-                </div>
-                <a href="#menus-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalMenus">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 7: Media Library & WebP Cropper -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(168, 85, 247, 0.1); color: #a855f7; font-size: 1.3rem;">
-                            🖼️
-                        </div>
-                        <span class="badge bg-light text-muted border">Storage</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">Media Library &amp; WebP Studio</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Automatic conversion of JPG/PNG to WebP, freeform Cropper.js studio, Attachment Details panel with live AJAX Alt Tag and Title updates.
-                    </p>
-                </div>
-                <a href="#media-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalMedia">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 8: SEO & OpenGraph Engine -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(20, 184, 166, 0.1); color: #14b8a6; font-size: 1.3rem;">
-                            🔍
-                        </div>
-                        <span class="badge bg-light text-muted border">SEO</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">SEO &amp; OpenGraph Engine</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Live Google SERP preview, meta tags, OpenGraph Facebook / LinkedIn tags, Twitter card configuration, canonical URL resolver, and JSON-LD schema.
-                    </p>
-                </div>
-                <a href="#seo-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalSeo">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 9: RBAC, Soft Deletes & Dialogs -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(234, 88, 12, 0.1); color: #ea580c; font-size: 1.3rem;">
-                            🛡️
-                        </div>
-                        <span class="badge bg-light text-muted border">Security</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">RBAC, Trash &amp; Custom Dialogs</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        5 user roles (Superadmin, Admin, Editor, Author, Subscriber), soft-deletes with Trash &amp; Restore, and zero native browser popups with custom modals.
-                    </p>
-                </div>
-                <a href="#security-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalSecurity">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Card 10: FAQs, Categories & Global Options -->
-        <div class="col-md-6 col-xl-4 doc-card-item">
-            <div class="vuexy-doc-card h-100 p-4 rounded-3 border bg-white shadow-sm d-flex flex-column justify-content-between transition-all" style="border-radius: 12px;">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="doc-icon-box rounded-3 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: rgba(59, 130, 246, 0.1); color: #3b82f6; font-size: 1.3rem;">
-                            ⚙️
-                        </div>
-                        <span class="badge bg-light text-muted border">ACF Plus</span>
-                    </div>
-                    <h5 class="fw-bold mb-2 text-dark">FAQs, Categories &amp; Global Options</h5>
-                    <p class="text-muted small mb-3" style="line-height: 1.55;">
-                        Attach custom fields to FAQs and Categories/Tags. Create site-wide theme options on the Global Options Page accessible anywhere via <code>option_field()</code>.
-                    </p>
-                </div>
-                <a href="#options-detail" class="text-brand fw-semibold small text-decoration-none d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalOptions">
-                    <span>Read Guide</span>
-                    <span>&rsaquo;</span>
-                </a>
-            </div>
-        </div>
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary bg-body">
+            <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to Dashboard
+        </a>
     </div>
 </div>
 
-<!-- =========================================================================
-     DETAILED DOCUMENTATION MODALS (Interactive Walkthroughs)
-     ========================================================================= -->
+<div class="doc-toolbar">
+    <ul class="nav doc-tabs-pill" id="docMainTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active d-inline-flex align-items-center gap-2"
+                    id="tab-content-flow-btn"
+                    data-bs-toggle="pill"
+                    data-bs-target="#tab-content-flow"
+                    type="button"
+                    role="tab"
+                    aria-controls="tab-content-flow"
+                    aria-selected="true">
+                <i class="fa-solid fa-diagram-project" aria-hidden="true"></i>
+                <span>Page &amp; Content Flow Guide</span>
+            </button>
+        </li>
+        @if($isSuperAdmin)
+            <li class="nav-item" role="presentation">
+                <button class="nav-link d-inline-flex align-items-center gap-2"
+                        id="tab-dev-structure-btn"
+                        data-bs-toggle="pill"
+                        data-bs-target="#tab-dev-structure"
+                        type="button"
+                        role="tab"
+                        aria-controls="tab-dev-structure"
+                        aria-selected="false">
+                    <i class="fa-solid fa-code" aria-hidden="true"></i>
+                    <span>Development Structure &amp; Database</span>
+                    <span class="badge bg-warning text-dark" style="font-size: 0.66rem;">Superadmin</span>
+                </button>
+            </li>
+        @endif
+    </ul>
 
-<!-- Modal 1: Quick Start -->
-<div class="modal fade" id="modalQuickStart" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-danger-subtle text-danger fs-4">🚀</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">Quick Start &amp; Architecture</h5>
-                        <small class="text-muted">Local environment setup and application structure</small>
-                    </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <h6 class="fw-bold text-dark mb-2">Technology Stack</h6>
-                <ul class="small text-secondary mb-3">
-                    <li><strong>Framework:</strong> Laravel 11.57.1 (PHP 8.3)</li>
-                    <li><strong>Database:</strong> MySQL 8/9 (<code>saybrightfuture</code>)</li>
-                    <li><strong>UI Layer:</strong> Blade templates + Bootstrap 5 + Custom CSS (Strictly NO Tailwind CSS)</li>
-                    <li><strong>Local Environment:</strong> WAMP Apache (Port 80) / PHP Artisan Serve (Port 8000)</li>
-                </ul>
-
-                <h6 class="fw-bold text-dark mb-2">Essential CLI Commands</h6>
-                <pre class="bg-dark text-light p-3 rounded-3 small"><code># Run Automated Test Suite (23 Feature & Unit Tests)
-&amp; "D:\wamp64\bin\php\php8.3.14\php.exe" artisan test
-
-# Run Migrations &amp; Seeders
-&amp; "D:\wamp64\bin\php\php8.3.14\php.exe" artisan migrate --seed
-
-# Start Artisan Development Server
-&amp; "D:\wamp64\bin\php\php8.3.14\php.exe" artisan serve --host=127.0.0.1 --port=8000</code></pre>
-            </div>
-        </div>
+    <div class="doc-search-wrap">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search"
+               id="docFilterInput"
+               class="form-control form-control-sm"
+               placeholder="Filter routes, settings, helpers, or tables..."
+               aria-label="Filter documentation">
     </div>
 </div>
 
-<!-- Modal 2: Appearance & Theme Engine -->
-<div class="modal fade" id="modalAppearance" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-warning-subtle text-warning fs-4">🎨</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">Theme Customizer &amp; Appearance</h5>
-                        <small class="text-muted">Color engine, gradients, and theme persistence</small>
-                    </div>
+<div class="tab-content" id="docMainTabsContent">
+    {{-- TAB 1: PAGE & CONTENT FLOW GUIDE (Visible to all admin users) --}}
+    <div class="tab-pane fade show active" id="tab-content-flow" role="tabpanel" aria-labelledby="tab-content-flow-btn">
+        <div class="apex-card mb-4 doc-filter-card">
+            <div class="apex-card-header d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="doc-section-badge">1</span>
+                    <h2 class="h6 fw-bold mb-0">Global Settings &rarr; Header, Footer &amp; Shared Sections</h2>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <span class="badge bg-secondary-subtle text-secondary">Site-wide</span>
             </div>
-            <div class="modal-body p-4">
-                <h6 class="fw-bold text-dark mb-2">Official Sayo Brand Colors</h6>
-                <div class="row g-2 mb-3">
-                    <div class="col-sm-6">
-                        <div class="p-3 rounded border d-flex align-items-center gap-2">
-                            <span class="rounded-circle shadow-sm" style="width: 28px; height: 28px; background: #143e38;"></span>
-                            <div>
-                                <strong class="small d-block">Brand Pine Ink</strong>
-                                <code>#143e38</code>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-sm-6">
-                        <div class="p-3 rounded border d-flex align-items-center gap-2">
-                            <span class="rounded-circle shadow-sm" style="width: 28px; height: 28px; background: #dce995;"></span>
-                            <div>
-                                <strong class="small d-block">Brand Sunrise Lime</strong>
-                                <code>#dce995</code>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <h6 class="fw-bold text-dark mb-2">Presets Available in My Profile:</h6>
-                <ul class="small text-secondary mb-3">
-                    <li><strong>10 Solid Palettes:</strong> Emerald Green, Ocean Blue, Royal Indigo, Amethyst Violet, Crimson Rose, Amber Sun, Dark Slate, Teal Cyan, Forest Pine, Warm Coral.</li>
-                    <li><strong>10 Gradients:</strong> Midnight Forest, Electric Aurora, Deep Ocean, Purple Haze, Sunset Flame, Cosmic Violet, Emerald Dusk, Neon Cyber, Rose Glow, Warm Amber.</li>
-                    <li><strong>Theme Switcher:</strong> Light / Dark mode toggle in topbar with local storage persistence.</li>
-                </ul>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal 4: ACF Engine -->
-<div class="modal fade" id="modalAcf" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-indigo-subtle text-primary fs-4">🗂️</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">WordPress ACF Pro Engine (All 25 Field Types)</h5>
-                        <small class="text-muted">Field groups, repeaters, flexible content, oEmbed, gallery, and Blade rendering</small>
-                    </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <div class="row g-4">
-                    <div class="col-lg-6">
-                        <h6 class="fw-bold text-dark mb-2">Supported Field Types (7 Semantic Categories):</h6>
-                        <ul class="list-unstyled small mb-3">
-                            <li class="mb-1"><strong>• Basic:</strong> <code>text</code>, <code>textarea</code>, <code>number</code>, <code>range</code>, <code>email</code>, <code>url</code>, <code>password</code></li>
-                            <li class="mb-1"><strong>• Choice:</strong> <code>select</code> (single/multiple), <code>checkbox</code>, <code>radio</code>, <code>button_group</code>, <code>boolean</code> (switch)</li>
-                            <li class="mb-1"><strong>• Content &amp; Media:</strong> <code>image</code>, <code>file</code>, <code>gallery</code>, <code>wysiwyg</code>, <code>oembed</code></li>
-                            <li class="mb-1"><strong>• Relational:</strong> <code>link</code> (title, url, target), <code>page_link</code> (CMS pages &amp; services)</li>
-                            <li class="mb-1"><strong>• Advanced &amp; Pickers:</strong> <code>google_map</code>, <code>date_picker</code>, <code>time_picker</code>, <code>date_time_picker</code>, <code>color_picker</code></li>
-                            <li class="mb-1"><strong>• Layout:</strong> <code>group</code>, <code>accordion</code>, <code>tab</code>, <code>message</code></li>
-                            <li class="mb-1"><strong>• Modular:</strong> <code>repeater</code>, <code>flexible_content</code></li>
-                        </ul>
-
-                        <h6 class="fw-bold text-dark mb-2">Blade Helpers &amp; Syntax:</h6>
-                        <pre class="bg-dark text-light p-3 rounded-3 small"><code>&lt;!-- Basic scalar / text --&gt;
-&lt;h1&gt;@@php echo get_field('hero_eyebrow', $page); @@endphp&lt;/h1&gt;
-
-&lt;!-- Responsive oEmbed (YouTube / Vimeo) --&gt;
-@@php echo get_oembed('video_tour', $page); @@endphp
-
-&lt;!-- Gallery Array of Images --&gt;
-@@foreach(get_gallery('project_photos', $page) as $photoUrl)
-    &lt;img src="@{{ $photoUrl }}" alt="Photo" class="rounded"&gt;
-@@endforeach
-
-&lt;!-- Compound Button Link with Target --&gt;
-@@php $btn = get_field('cta_button', $page); @@endphp
-@@if($btn)
-    &lt;a href="@{{ $btn['url'] }}" target="@{{ $btn['target'] ?? '_self' }}" class="btn btn-brand"&gt;
-        @{{ $btn['title'] }}
-    &lt;/a&gt;
-@@endif</code></pre>
-                    </div>
-
-                    <div class="col-lg-6">
-                        <h6 class="fw-bold text-dark mb-2">Repeaters &amp; Flexible Modular Layouts:</h6>
-                        <pre class="bg-dark text-light p-3 rounded-3 small"><code>&lt;!-- Repeater Rows --&gt;
-@@if(have_rows('feature_items', $page))
-    @@foreach(get_field('feature_items', $page) as $row)
-        &lt;div class="col-md-4"&gt;
-            &lt;h4&gt;@{{ get_sub_field($row, 'title') }}&lt;/h4&gt;
-            &lt;p&gt;@{{ get_sub_field($row, 'description') }}&lt;/p&gt;
-        &lt;/div&gt;
-    @@endforeach
-@@endif
-
-&lt;!-- Flexible Content Blocks --&gt;
-@@foreach(get_flexible_content('page_sections', $page) as $block)
-    @@if($block['acf_fc_layout'] === 'hero_banner')
-        &lt;section class="hero-block"&gt;
-            &lt;h2&gt;@{{ $block['heading'] }}&lt;/h2&gt;
-        &lt;/section&gt;
-    @@elseif($block['acf_fc_layout'] === 'features_grid')
-        &lt;section class="features-block"&gt;...&lt;/section&gt;
-    @@endif
-@@endforeach
-
-&lt;!-- Options Fallback (Global Site Settings) --&gt;
-&lt;span&gt;@{{ get_field('contact_phone', 'option') }}&lt;/span&gt;</code></pre>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal 5: Helpers -->
-<div class="modal fade" id="modalHelpers" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-info-subtle text-info fs-4">⚡</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">Global Helper Methods (app/helpers.php)</h5>
-                        <small class="text-muted">WordPress ACF and CMS convenience functions</small>
-                    </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <table class="table table-sm align-middle mb-0 small">
-                    <thead class="bg-light">
+            <div class="apex-table-container">
+                <table class="table apex-table doc-table align-middle mb-0">
+                    <thead>
                         <tr>
-                            <th>Function</th>
-                            <th>Description</th>
+                            <th style="width: 24%;">Admin Location</th>
+                            <th style="width: 38%;">Fields Managed</th>
+                            <th style="width: 38%;">Where It Shows on Frontend</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td><code>get_field($name, $entity, $default)</code></td>
-                            <td>Fetches an ACF field from a Page/Service model or global option fallback.</td>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-source-pill"><i class="fa-solid fa-window-maximize" aria-hidden="true"></i> General Settings &rarr; Header</span></td>
+                            <td class="small text-muted">Header Logo, Site Favicon, Common Banner, Header CTA Button, Announcement Bar</td>
+                            <td class="small">Top announcement bar, header logo &amp; CTA button across all pages; default inner-page banner when a page has no custom banner.</td>
                         </tr>
-                        <tr>
-                            <td><code>get_oembed($name, $entity, $args)</code></td>
-                            <td>Renders responsive 16:9 iframe video embeds for YouTube / Vimeo URLs.</td>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-source-pill"><i class="fa-solid fa-building" aria-hidden="true"></i> General Settings &rarr; Information</span></td>
+                            <td class="small text-muted">Company Name, Phone, Email, Address, Service Area, ABN, ACN, Google Map Embed, Footer Tagline &amp; Copyright</td>
+                            <td class="small">Header phone link, Contact page office info &amp; map iframe, and Footer contact/copyright columns.</td>
                         </tr>
-                        <tr>
-                            <td><code>get_gallery($name, $entity)</code></td>
-                            <td>Returns normalized array of image URLs from a gallery field.</td>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-source-pill"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> General Settings &rarr; Social</span></td>
+                            <td class="small text-muted">Social Follow repeater (link + icon)</td>
+                            <td class="small">Footer social icons and Mobile Navigation Drawer footer.</td>
                         </tr>
-                        <tr>
-                            <td><code>get_flexible_content($name, $entity)</code></td>
-                            <td>Returns array of modular layout block dictionaries with <code>acf_fc_layout</code>.</td>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-source-pill"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> General Settings &rarr; Shared Sections</span></td>
+                            <td class="small text-muted">Why Choose Us / Our Process / FAQ / CTA (Eyebrows, Titles, Highlights, Steps, Images, Buttons)</td>
+                            <td class="small">Shared Homepage &amp; inner-page sections (Why Choose Us, Process Steps, FAQ intro, Bottom CTA banner).</td>
                         </tr>
-                        <tr>
-                            <td><code>have_rows($name, $entity)</code></td>
-                            <td>Returns true if a repeater or flexible content field exists and contains rows.</td>
-                        </tr>
-                        <tr>
-                            <td><code>get_sub_field($row, $subFieldName)</code></td>
-                            <td>Safely extracts a sub-field value from a repeater or layout row.</td>
-                        </tr>
-                        <tr>
-                            <td><code>setting($key, $default)</code></td>
-                            <td>Fetches a setting value directly from the <code>settings</code> database table.</td>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-source-pill"><i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i> General Settings &rarr; SEO / Scripts</span></td>
+                            <td class="small text-muted">Default Meta/OG/Twitter tags, Search Console, Head/Body Scripts, Custom CSS &amp; JS</td>
+                            <td class="small">Rendered in <code>&lt;head&gt;</code> and before <code>&lt;/body&gt;</code> on all public pages.</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Modal 6: Navigation Menus -->
-<div class="modal fade" id="modalMenus" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-pink-subtle text-danger fs-4">🧭</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">Dynamic Navigation Menus</h5>
-                        <small class="text-muted">Database hierarchy and theme locations</small>
-                    </div>
+        <div class="apex-card mb-4 doc-filter-card">
+            <div class="apex-card-header d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="doc-section-badge">2</span>
+                    <h2 class="h6 fw-bold mb-0">Pages &amp; Frontend Routes Flow</h2>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <span class="badge bg-secondary-subtle text-secondary">7 Public Routes</span>
             </div>
-            <div class="modal-body p-4">
-                <h6 class="fw-bold text-dark mb-2">Theme Locations &amp; Auto View Composer</h6>
-                <p class="small text-secondary mb-3">
-                    Menus are linked to theme locations: <code>header</code> (Main Navigation), <code>footer_quick</code> (Quick Links), and <code>footer_services</code> (Our Services).
-                    The <code>AppServiceProvider</code> automatically provides these menus to all frontend templates via a View Composer.
-                </p>
-                <pre class="bg-dark text-light p-3 rounded-3 small"><code>// Frontend Blade rendering with submenus
-@@if(isset($headerMenu) &amp;&amp; $headerMenu-&gt;rootItems-&gt;count() &gt; 0)
-    @@foreach($headerMenu-&gt;rootItems as $item)
-        @@if($item-&gt;children-&gt;count() &gt; 0)
-            &lt;details&gt;
-                &lt;summary&gt;@{{ $item-&gt;title }}&lt;/summary&gt;
-                &lt;div class="dropdown"&gt;
-                    @@foreach($item-&gt;children as $child)
-                        &lt;a href="@{{ $child-&gt;resolved_url }}"&gt;@{{ $child-&gt;title }}&lt;/a&gt;
-                    @@endforeach
-                &lt;/div&gt;
-            &lt;/details&gt;
-        @@else
-            &lt;a href="@{{ $item-&gt;resolved_url }}"&gt;@{{ $item-&gt;title }}&lt;/a&gt;
-        @@endif
-    @@endforeach
-@@endif</code></pre>
+            <div class="apex-table-container">
+                <table class="table apex-table doc-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 24%;">Frontend URL</th>
+                            <th style="width: 28%;">Admin Source</th>
+                            <th style="width: 48%;">How Data Flows to Frontend</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/ (Home)</span></td>
+                            <td class="small fw-semibold">Pages &rarr; Home + Banners + Services + Testimonials + FAQs</td>
+                            <td class="small">Banners module powers the hero slider; Pages (<code>home</code>) ACF tabs power Welcome, Services intro, Feature Banner, and Service Area; items marked <strong>Trending</strong> in Services, Testimonials, and FAQs appear on the homepage.</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/about</span></td>
+                            <td class="small fw-semibold">Pages &rarr; About Us</td>
+                            <td class="small"><code>banner_image</code> sets the top banner background; ACF tabs (<em>Intro</em>, <em>Story &amp; Values</em>, <em>What We Do</em>) populate each section.</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/our-approach</span></td>
+                            <td class="small fw-semibold">Pages &rarr; Our Approach</td>
+                            <td class="small"><code>banner_image</code> sets the banner; ACF tabs (<em>Intro</em>, <em>Care Details</em>, <em>Process Steps</em>) populate care pillars and numbered steps.</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/services</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/services/{category}/{slug}</span></td>
+                            <td class="small fw-semibold">Pages &rarr; Our Services + Services Module</td>
+                            <td class="small"><code>/services</code> lists published services (9 per page with pagination). Each service detail page uses <code>banner_image</code>, <code>image</code>, summary, rich description, and ACF <em>Service Details</em> tabs (<em>General</em> + <em>Gallery</em>).</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/blog</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/blog/{category}/{slug}</span></td>
+                            <td class="small fw-semibold">Blog Module + Categories/Tags</td>
+                            <td class="small"><code>/blog</code> lists articles with category filters (12 per page). Single articles render <code>banner_image</code>, featured image, tags, and ACF <em>Article Details</em> Gallery.</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/faqs</span></td>
+                            <td class="small fw-semibold">Pages &rarr; FAQs + FAQs Module</td>
+                            <td class="small">Page record controls banner/intro/sidebar CTA; FAQs module items render in the accordion ordered by drag-and-drop <code>sort_order</code>.</td>
+                        </tr>
+                        <tr class="doc-filter-row">
+                            <td><span class="doc-route-pill">/contact</span> <span class="doc-flow-arrow">&amp;</span> <span class="doc-route-pill">/thank-you</span></td>
+                            <td class="small fw-semibold">Pages &rarr; Contact / Thank You + Leads</td>
+                            <td class="small">Contact submissions save directly to <strong>Leads</strong> (<code>inquiries</code>) with CSV export; <code>/thank-you</code> renders the editable Thank You page.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Modal 7: Media & WebP -->
-<div class="modal fade" id="modalMedia" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-purple-subtle text-primary fs-4">🖼️</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">Media Library &amp; WebP Cropper</h5>
-                        <small class="text-muted">Storage pipeline, Cropper.js studio, and WebP generation</small>
+        <div class="row g-3">
+            <div class="col-md-6 doc-filter-card">
+                <div class="apex-card h-100">
+                    <div class="apex-card-header d-flex align-items-center gap-2">
+                        <span class="doc-section-badge">3</span>
+                        <h3 class="h6 fw-bold mb-0">Navigation &amp; Menus</h3>
+                    </div>
+                    <div class="apex-card-body small">
+                        <ul class="doc-feature-list">
+                            <li class="doc-filter-row">
+                                <span class="doc-feature-icon"><i class="fa-solid fa-arrows-up-down-left-right" aria-hidden="true"></i></span>
+                                <div><strong>Header Menu:</strong> Drag items up/down to reorder, drag right to nest submenus, drag left to outdent. Add optional CSS classes per item.</div>
+                            </li>
+                            <li class="doc-filter-row">
+                                <span class="doc-feature-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></span>
+                                <div><strong>Active States:</strong> Current page automatically receives <code>.active</code>; parent/ancestor items automatically receive <code>.parent-active</code>.</div>
+                            </li>
+                            <li class="doc-filter-row">
+                                <span class="doc-feature-icon"><i class="fa-solid fa-columns" aria-hidden="true"></i></span>
+                                <div><strong>Footer Columns:</strong> Managed via <em>Footer Column 1 (Quick Links)</em> and <em>Footer Column 2 (Services)</em>.</div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body p-4">
-                <h6 class="fw-bold text-dark mb-2">Automatic WebP Pipeline</h6>
-                <p class="small text-secondary mb-3">
-                    When uploading <code>.jpg</code>, <code>.jpeg</code>, or <code>.png</code> files via drag &amp; drop or file browser, the backend automatically converts them into modern compressed <strong>WebP</strong> using PHP GD (<code>imagewebp()</code>), reducing payload size by up to 80% without loss of quality.
-                </p>
-                <h6 class="fw-bold text-dark mb-2">Freeform Cropper Studio</h6>
-                <p class="small text-secondary mb-0">
-                    The Cropper studio at <code>admin/media/{id}/crop</code> allows freeform cropping at any aspect ratio or coordinates. Saving produces a cropped WebP object stored on disk and linked in the media library.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal 8: SEO -->
-<div class="modal fade" id="modalSeo" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-teal-subtle text-success fs-4">🔍</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">SEO &amp; OpenGraph Social Engine</h5>
-                        <small class="text-muted">SERP snippet preview and social sharing metadata</small>
+            <div class="col-md-6 doc-filter-card">
+                <div class="apex-card h-100">
+                    <div class="apex-card-header d-flex align-items-center gap-2">
+                        <span class="doc-section-badge">4</span>
+                        <h3 class="h6 fw-bold mb-0">Media Library &amp; Ordering</h3>
                     </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <h6 class="fw-bold text-dark mb-2">Live Google SERP Snippet Preview</h6>
-                <p class="small text-secondary mb-3">
-                    Page and Service edit screens feature a real-time Google SERP simulation showing how Meta Title and Meta Description will appear in search results as you type.
-                </p>
-                <h6 class="fw-bold text-dark mb-2">OpenGraph &amp; Twitter Cards</h6>
-                <p class="small text-secondary mb-0">
-                    Supports <code>og:title</code>, <code>og:description</code>, <code>og:image</code>, <code>twitter:card</code> (summary or summary_large_image), and canonical URL tags to maximize engagement on Facebook, LinkedIn, X, and search engine crawlers.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal 9: Security & RBAC -->
-<div class="modal fade" id="modalSecurity" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-orange-subtle text-danger fs-4">🛡️</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">Security, RBAC &amp; Trash System</h5>
-                        <small class="text-muted">Role authorization, soft delete architecture, and custom modals</small>
+                    <div class="apex-card-body small">
+                        <ul class="doc-feature-list">
+                            <li class="doc-filter-row">
+                                <span class="doc-feature-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+                                <div><strong>Media Uploads:</strong> Uploaded images are stored in <code>public/uploads/YYYY/MM/</code> and automatically converted to WebP for performance.</div>
+                            </li>
+                            <li class="doc-filter-row">
+                                <span class="doc-feature-icon"><i class="fa-solid fa-images" aria-hidden="true"></i></span>
+                                <div><strong>Gallery Picker:</strong> Multi-select images from the Media Library; already-added images appear blurred with an <em>Added</em> badge to prevent duplicates.</div>
+                            </li>
+                            <li class="doc-filter-row">
+                                <span class="doc-feature-icon"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span>
+                                <div><strong>Drag Reordering:</strong> Drag rows by the <code>⋮⋮</code> handle in Pages, Services, Banners, Testimonials, Blog, and FAQs to update display order instantly.</div>
+                            </li>
+                        </ul>
                     </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <h6 class="fw-bold text-dark mb-2">5-Tier RBAC Hierarchy</h6>
-                <ul class="small text-secondary mb-3">
-                    <li><strong>Superadmin:</strong> Unrestricted access to settings, users, ACF, and system configs.</li>
-                    <li><strong>Admin:</strong> Manages website pages, services, media, and leads.</li>
-                    <li><strong>Editor:</strong> Content authoring, page editing, and FAQ updates.</li>
-                    <li><strong>Author:</strong> Draft creation.</li>
-                    <li><strong>Subscriber:</strong> Front-end client read-only account.</li>
-                </ul>
-
-                <h6 class="fw-bold text-dark mb-2">Trash System</h6>
-                <p class="small text-secondary mb-0">
-                    Pages, Services, FAQs, Inquiries, and ACF groups implement Laravel <code>SoftDeletes</code>. Deleted items move into the <strong>Trash</strong> tab where they can be <strong>Restored</strong> or <strong>Permanently Removed</strong> from the database.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal 10: FAQs, Categories/Tags & Global Options Page -->
-<div class="modal fade" id="modalOptions" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 14px;">
-            <div class="modal-header border-bottom p-4">
-                <div class="d-flex align-items-center gap-3">
-                    <span class="rounded-3 p-2 bg-primary-subtle text-primary fs-4">⚙️</span>
-                    <div>
-                        <h5 class="modal-title fw-bold m-0 text-dark">ACF on FAQs, Categories &amp; Global Options</h5>
-                        <small class="text-muted">First-class post types, taxonomy custom fields, and global theme options</small>
-                    </div>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body p-4">
-                <h6 class="fw-bold text-dark mb-2">1. FAQs as a Post Type in ACF</h6>
-                <p class="small text-secondary mb-3">
-                    When creating an ACF Field Group, choose <strong>Location Rules: Post Type is equal to FAQs</strong>. Any custom fields (text, wysiwyg, image, repeater, etc.) will render on FAQ create/edit screens and save automatically into <code>acf_field_values</code>. Access them in Blade using <code>$faq->get_field('field_name')</code> or <code>get_field('field_name', $faq)</code>.
-                </p>
-
-                <h6 class="fw-bold text-dark mb-2">2. Custom Fields on Categories &amp; Tags</h6>
-                <p class="small text-secondary mb-3">
-                    To attach custom fields to categories or tags (such as category banner images, icon badges, or custom colors), set <strong>Location Rules: Taxonomy is equal to All Categories &amp; Tags</strong> (or specific taxonomies like Blog Categories or Service Categories). Navigate to <strong>Categories &amp; Tags</strong> in the admin menu to manage terms, and custom fields will appear on their edit screens. Access them via <code>$term->get_field('field_name')</code> or <code>get_taxonomy_field('category-slug', 'field_name')</code>.
-                </p>
-
-                <h6 class="fw-bold text-dark mb-2">3. Global Options Page</h6>
-                <p class="small text-secondary mb-3">
-                    Create an ACF Field Group with <strong>Location Rules: Options Page is equal to Global Options</strong>. Visit <strong>Custom Fields &gt; Options Page</strong> in the admin sidebar to manage these values in one central place.
-                </p>
-
-                <h6 class="fw-bold text-dark mb-2">4. Accessing Options Data Globally</h6>
-                <div class="bg-light p-3 rounded-2 border">
-                    <ul class="small text-secondary mb-0 font-monospace">
-                        <li><code>option_field('header_announcement_bar')</code> - returns formatted value</li>
-                        <li><code>the_option_field('primary_phone_number')</code> - directly echoes value</li>
-                        <li><code>get_field('footer_copyright_notice', 'option')</code> - WordPress ACF syntax</li>
-                        <li><code>@{{ $site_options['primary_support_email'] ?? '' }}</code> - global Blade variable</li>
-                    </ul>
                 </div>
             </div>
         </div>
     </div>
+
+    {{-- TAB 2: DEVELOPMENT STRUCTURE & DATABASE (Superadmin only) --}}
+    @if($isSuperAdmin)
+        <div class="tab-pane fade" id="tab-dev-structure" role="tabpanel" aria-labelledby="tab-dev-structure-btn">
+            <div class="row g-3 mb-4">
+                <div class="col-lg-5 doc-filter-card">
+                    <div class="apex-card h-100">
+                        <div class="apex-card-header d-flex align-items-center gap-2">
+                            <span class="doc-section-badge"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+                            <h2 class="h6 fw-bold mb-0">Technology Stack</h2>
+                        </div>
+                        <div class="apex-card-body">
+                            <div class="doc-spec-grid">
+                                <div class="doc-spec-item doc-filter-row">
+                                    <div class="doc-spec-label">Backend</div>
+                                    <div class="doc-spec-value">Laravel 11 (PHP 8.3)</div>
+                                </div>
+                                <div class="doc-spec-item doc-filter-row">
+                                    <div class="doc-spec-label">Templating</div>
+                                    <div class="doc-spec-value">Blade (No Tailwind)</div>
+                                </div>
+                                <div class="doc-spec-item doc-filter-row">
+                                    <div class="doc-spec-label">Admin UI</div>
+                                    <div class="doc-spec-value">Bootstrap 5 + <code>admin.css</code></div>
+                                </div>
+                                <div class="doc-spec-item doc-filter-row">
+                                    <div class="doc-spec-label">Frontend</div>
+                                    <div class="doc-spec-value"><code>styles.css</code>, Swiper, JS</div>
+                                </div>
+                                <div class="doc-spec-item doc-filter-row">
+                                    <div class="doc-spec-label">Icons</div>
+                                    <div class="doc-spec-value">FontAwesome 6 Solid</div>
+                                </div>
+                                <div class="doc-spec-item doc-filter-row">
+                                    <div class="doc-spec-label">Database</div>
+                                    <div class="doc-spec-value">MySQL (<code>saybrightfuture</code>)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7 doc-filter-card">
+                    <div class="apex-card h-100">
+                        <div class="apex-card-header d-flex align-items-center gap-2">
+                            <span class="doc-section-badge"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+                            <h2 class="h6 fw-bold mb-0">Middleware, RBAC &amp; Routing</h2>
+                        </div>
+                        <div class="apex-card-body small">
+                            <ul class="doc-feature-list">
+                                <li class="doc-filter-row">
+                                    <span class="doc-feature-icon"><i class="fa-solid fa-user-lock" aria-hidden="true"></i></span>
+                                    <div><code>EnsureAdminAccess</code> (<code>admin</code> alias): Restricts <code>/admin/*</code> to active <code>superadmin</code>, <code>admin</code>, <code>editor</code>, and <code>author</code> accounts; redirects <code>subscriber</code> to <code>/admin/login</code>.</div>
+                                </li>
+                                <li class="doc-filter-row">
+                                    <span class="doc-feature-icon"><i class="fa-solid fa-toggle-on" aria-hidden="true"></i></span>
+                                    <div><code>EnsureModuleEnabled</code> (<code>module:{key}</code> alias): Returns <code>404</code> when a module/sub-feature is globally disabled in <strong>Module Manager</strong>, and <code>403</code> when an admin user lacks per-user permission in <code>users.permissions</code>.</div>
+                                </li>
+                                <li class="doc-filter-row">
+                                    <span class="doc-feature-icon"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i></span>
+                                    <div><code>CompressResponse</code>: Global Gzip compression middleware registered in <code>bootstrap/app.php</code>.</div>
+                                </li>
+                                <li class="doc-filter-row">
+                                    <span class="doc-feature-icon"><i class="fa-solid fa-server" aria-hidden="true"></i></span>
+                                    <div><strong>WAMP Root Bridge:</strong> Root <code>index.php</code> + <code>.htaccess</code> serves <code>http://localhost/saybrightfuture/</code> cleanly without exposing <code>/public/</code>.</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="apex-card mb-4 doc-filter-card">
+                <div class="apex-card-header d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="doc-section-badge"><i class="fa-solid fa-code-branch" aria-hidden="true"></i></span>
+                        <h2 class="h6 fw-bold mb-0">Core Functions, Helpers &amp; Support Classes</h2>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary">6 Core Modules</span>
+                </div>
+                <div class="apex-table-container">
+                    <table class="table apex-table doc-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 28%;">Symbol / Helper</th>
+                                <th style="width: 30%;">File Location</th>
+                                <th style="width: 42%;">Purpose &amp; Usage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="doc-filter-row">
+                                <td><code>get_field()</code>, <code>the_field()</code>, <code>option_field()</code></td>
+                                <td class="small text-muted"><code>app/helpers.php</code></td>
+                                <td class="small">Reads memoized ACF field values for a Page/Service/SectionPost or global Options (<code>entity_type = 'option'</code>).</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>HasCustomFields</code> trait</td>
+                                <td class="small text-muted"><code>app/Traits/HasCustomFields.php</code></td>
+                                <td class="small">Provides <code>customFieldValues()</code>, <code>get_field()</code>, <code>update_field()</code>, and <code>sync_custom_fields()</code> with per-model memoization.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>ContentPermalink::url()</code>, <code>blogUrl()</code></td>
+                                <td class="small text-muted"><code>app/Support/ContentPermalink.php</code></td>
+                                <td class="small">Resolves canonical URLs for Pages, Services (<code>/services/{category}/{slug}</code> when categories enabled), and Blog posts (<code>/blog/{category}/{slug}</code>).</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>ModuleManager::enabled()</code>, <code>canAccess()</code></td>
+                                <td class="small text-muted"><code>app/Support/ModuleManager.php</code></td>
+                                <td class="small">Manages global module toggles (<code>settings.module_settings</code>) and per-user access checks combined with <code>User::canAccessModule()</code>.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>RichText::render()</code></td>
+                                <td class="small text-muted"><code>app/Support/RichText.php</code></td>
+                                <td class="small">Sanitizes and renders rich HTML content safely in Blade views.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>ReorderController</code></td>
+                                <td class="small text-muted"><code>app/Http/Controllers/Admin/ReorderController.php</code></td>
+                                <td class="small">Handles drag-and-drop <code>sort_order</code> persistence via <code>POST /admin/reorder/{module}</code>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="apex-card doc-filter-card">
+                <div class="apex-card-header d-flex align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="doc-section-badge"><i class="fa-solid fa-database" aria-hidden="true"></i></span>
+                        <h2 class="h6 fw-bold mb-0">MySQL Database Schema Overview (<code>saybrightfuture</code>)</h2>
+                    </div>
+                    <span class="badge bg-secondary-subtle text-secondary">Core Tables</span>
+                </div>
+                <div class="apex-table-container">
+                    <table class="table apex-table doc-table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 24%;">Table</th>
+                                <th style="width: 28%;">Model</th>
+                                <th style="width: 48%;">Key Columns &amp; Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="doc-filter-row">
+                                <td><code>users</code></td>
+                                <td class="small"><code>App\Models\User</code></td>
+                                <td class="small"><code>role</code>, <code>permissions</code> (JSON module map), <code>status</code>, theme preferences, <code>last_login_at</code>.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>pages</code></td>
+                                <td class="small"><code>App\Models\Page</code></td>
+                                <td class="small"><code>title</code>, <code>slug</code>, <code>original_slug</code>, <code>subtitle</code>, <code>template</code>, <code>banner_image</code>, SEO/OG/Twitter fields, <code>sort_order</code>, soft deletes.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>services</code></td>
+                                <td class="small"><code>App\Models\Service</code></td>
+                                <td class="small"><code>title</code>, <code>slug</code>, <code>category</code>, <code>categories</code> (JSON), <code>image</code>, <code>banner_image</code>, <code>features</code>, <code>is_trending</code>, <code>sort_order</code>.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>section_posts</code></td>
+                                <td class="small"><code>App\Models\SectionPost</code></td>
+                                <td class="small">Unified table for <code>kind</code> = <code>banners</code>, <code>testimonials</code>, <code>blog</code>; stores <code>image</code>, <code>mobile_image</code>, <code>banner_image</code>, <code>categories</code>, <code>tags</code>, <code>sort_order</code>.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>faqs</code></td>
+                                <td class="small"><code>App\Models\Faq</code></td>
+                                <td class="small"><code>question</code>, <code>answer</code>, <code>category</code>, <code>is_trending</code>, <code>sort_order</code>, <code>status</code>.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>menus</code> &amp; <code>menu_items</code></td>
+                                <td class="small"><code>Menu</code> / <code>MenuItem</code></td>
+                                <td class="small"><code>location</code> (<code>header</code>, <code>footer_quick</code>, <code>footer_services</code>), nested <code>parent_id</code>, <code>css_class</code>, polymorphic <code>model_id</code>.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>acf_field_groups</code>, <code>acf_fields</code>, <code>acf_field_values</code>, <code>acf_options_pages</code></td>
+                                <td class="small"><code>AcfFieldGroup</code>, <code>AcfField</code>, <code>AcfFieldValue</code>, <code>AcfOptionsPage</code></td>
+                                <td class="small">Dynamic custom field definitions, location rules, repeater/gallery/tab structures, and polymorphic entity values.</td>
+                            </tr>
+                            <tr class="doc-filter-row">
+                                <td><code>terms</code>, <code>media</code>, <code>settings</code>, <code>inquiries</code></td>
+                                <td class="small"><code>Term</code>, <code>Media</code>, <code>Setting</code>, <code>Inquiry</code></td>
+                                <td class="small">Taxonomies (<code>service_category</code>, <code>blog_category</code>, <code>blog_tag</code>), Media Library metadata, system/module JSON settings, and contact leads.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
-<script>
-    function filterDocCards(query) {
-        const q = query.toLowerCase().trim();
-        const cards = document.querySelectorAll('.doc-card-item');
-        cards.forEach(card => {
-            const text = card.textContent.toLowerCase();
-            card.style.display = text.includes(q) ? 'block' : 'none';
-        });
-    }
-</script>
-
-<style>
-    .vuexy-doc-card {
-        transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
-    }
-    .vuexy-doc-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
-        border-color: rgba(20, 62, 56, 0.3) !important;
-    }
-</style>
+<div class="apex-card doc-empty-filter mt-3" id="docEmptyFilter">
+    <i class="fa-solid fa-filter-circle-xmark fa-lg text-muted mb-2" aria-hidden="true"></i>
+    <p class="small text-muted mb-0">No documentation entries match your filter. Try a different keyword.</p>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('docFilterInput');
+    const emptyNotice = document.getElementById('docEmptyFilter');
+    const tabs = document.querySelectorAll('#docMainTabs [data-bs-toggle="pill"]');
+
+    function applyFilter() {
+        const query = (input?.value || '').trim().toLowerCase();
+        const activePane = document.querySelector('#docMainTabsContent .tab-pane.active');
+        if (!activePane) return;
+
+        let visibleTotal = 0;
+        activePane.querySelectorAll('.doc-filter-card').forEach(card => {
+            const rows = card.querySelectorAll('.doc-filter-row');
+            let cardVisible = 0;
+            rows.forEach(row => {
+                const match = !query || row.textContent.toLowerCase().includes(query);
+                row.style.display = match ? '' : 'none';
+                if (match) cardVisible++;
+            });
+            card.style.display = cardVisible > 0 ? '' : 'none';
+            visibleTotal += cardVisible;
+        });
+
+        if (emptyNotice) {
+            emptyNotice.style.display = (query && visibleTotal === 0) ? 'block' : 'none';
+        }
+    }
+
+    input?.addEventListener('input', applyFilter);
+    tabs.forEach(tab => tab.addEventListener('shown.bs.tab', applyFilter));
+});
+</script>
+@endpush
