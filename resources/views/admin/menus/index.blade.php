@@ -9,14 +9,14 @@
     <div class="apex-card-body p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <form method="GET" action="{{ route('admin.menus.index') }}" class="d-flex align-items-center gap-2">
             <label class="small fw-bold text-uppercase text-secondary m-0">Select a menu to edit:</label>
-            <select name="menu" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 240px;">
+            <select name="menu" class="form-select form-select-sm" style="width: 240px;">
                 @foreach($menus as $m)
                     <option value="{{ $m->id }}" {{ ($currentMenu?->id === $m->id) ? 'selected' : '' }}>
                         {{ $m->name }} ({{ $m->location ?? 'Custom' }})
                     </option>
                 @endforeach
             </select>
-            <button type="submit" class="btn btn-sm btn-outline-secondary">Select</button>
+            <button type="submit" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center" style="min-height: 31px; line-height: 1;">Select</button>
         </form>
 
         <button type="button" class="btn btn-sm btn-brand" data-bs-toggle="collapse" data-bs-target="#createMenuBox">
@@ -244,6 +244,6 @@
 @endif
 
 @push('scripts')
-<script src="{{ asset('js/admin-menu-builder.js') }}" defer></script>
+<script src="{{ asset('backend/assets/js/admin-menu-builder.js') }}" defer></script>
 @endpush
 @endsection

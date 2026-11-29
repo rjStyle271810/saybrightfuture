@@ -11,7 +11,7 @@
     $contactFormHeading = get_field('contact_form_heading', $page);
     $contactFormNote = get_field('contact_form_note', $page);
 @endphp
-<section class="page-intro section">
+<section class="page-intro section{{ $bannerImgUrl ? ' has-banner-image' : '' }}" @if($bannerImgUrl) style="background-image: url('{{ $bannerImgUrl }}');" @endif>
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
@@ -21,9 +21,6 @@
     <div class="stack">
       @if(!empty($contactEyebrow))<p class="eyebrow">{{ $contactEyebrow }}</p>@endif
       @if(!empty($page?->title))<h1>{{ $page->title }}</h1>@endif
-      @if($bannerImgUrl)
-        <img class="cms-public-image" src="{{ $bannerImgUrl }}" alt="{{ $page?->title ?? '' }}" loading="lazy">
-      @endif
       @if(!empty($contactIntroDesc))
         <div>{!! \App\Support\RichText::render($contactIntroDesc) !!}</div>
       @endif

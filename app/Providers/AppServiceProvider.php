@@ -107,7 +107,7 @@ class AppServiceProvider extends ServiceProvider
         return [
             'site_name' => $siteName,
             'logo_url' => $resolveAsset($options['header_logo'] ?? null),
-            'favicon_url' => $resolveAsset($options['site_favicon'] ?? null) ?? asset('assets/sayo.svg'),
+            'favicon_url' => $resolveAsset($options['site_favicon'] ?? null) ?? asset('frontend/assets/images/sayo.svg'),
             'phone' => $phone,
             'phone_raw' => !empty($company['phone_number'])
                 ? preg_replace('/[^\d+]/', '', (string) $company['phone_number'])

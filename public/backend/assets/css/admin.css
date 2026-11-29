@@ -2604,3 +2604,57 @@ input.form-control-lg:not([type="color"]),
     box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--brand-ink, #143e38) 18%, transparent);
 }
 
+
+.acf-repeater-action-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+/* Responsive Font Scaling Only for Laptop Screens (< 1400px) */
+@media (max-width: 1399.98px) {
+    html {
+        font-size: 14.5px;
+    }
+
+    body {
+        font-size: 0.875rem;
+    }
+
+    h1, .h1 { font-size: 1.5rem; }
+    h2, .h2 { font-size: 1.25rem; }
+    h3, .h3 { font-size: 1.1rem; }
+
+    .acf-metabox-tabs .nav-link,
+    .acf-group-tabs .nav-link {
+        font-size: 0.84rem;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 0.85rem;
+    }
+
+    .btn:not(.acf-repeater-action-btn) {
+        font-size: 0.84rem;
+    }
+
+    .btn-sm:not(.acf-repeater-action-btn) {
+        font-size: 0.78rem;
+    }
+
+    .table {
+        font-size: 0.84rem;
+    }
+
+    .acf-field-groups-table .row-actions,
+    .wp-list-table .row-actions {
+        font-size: 0.78rem;
+    }
+}

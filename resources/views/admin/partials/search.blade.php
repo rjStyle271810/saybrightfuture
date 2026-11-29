@@ -16,4 +16,4 @@
         </div>
     </div>
 </div>
-<script src="{{ asset('js/admin-search.js') }}" defer></script>
+<script src="{{ asset('backend/assets/js/admin-search.js') }}" defer></script>

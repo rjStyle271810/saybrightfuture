@@ -17,15 +17,15 @@ class CmsSectionEditorTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'admin', 'status' => 'active']);
         SectionPost::where('kind', 'banners')->update(['status' => 'draft']);
-        Media::updateOrCreate(['path' => 'assets/hero.jpg'], ['filename' => 'hero.jpg', 'original_name' => 'hero.jpg', 'disk' => 'public', 'alt_text' => 'Bright living room', 'mime_type' => 'image/jpeg', 'size' => 12345]);
+        Media::updateOrCreate(['path' => 'frontend/assets/images/hero.jpg'], ['filename' => 'hero.jpg', 'original_name' => 'hero.jpg', 'disk' => 'public', 'alt_text' => 'Bright living room', 'mime_type' => 'image/jpeg', 'size' => 12345]);
         $this->seed(\Database\Seeders\BannerAcfSeeder::class);
         $this->actingAs($user)->get(route('admin.banners.index'))->assertOk()->assertSee('Banners');
         $this->get(route('home'))->assertOk()->assertDontSee('data-home-slider', false);
 
         $this->post(route('admin.banners.store'), [
             'title' => 'First homepage banner',
-            'image' => 'assets/hero.jpg',
-            'mobile_image' => 'assets/hero.jpg',
+            'image' => 'frontend/assets/images/hero.jpg',
+            'mobile_image' => 'frontend/assets/images/hero.jpg',
             'acf' => [
                 'banner_caption' => 'Accessible spaces',
                 'secondary_button' => ['title' => 'Ask a question', 'url' => '/contact'],
@@ -85,16 +85,16 @@ class CmsSectionEditorTest extends TestCase
             'title' => $service->title,
             'status' => 'published',
             'categories' => ['cleaning', 'general'],
-            'banner_image' => 'assets/cleaning.jpg',
+            'banner_image' => 'frontend/assets/images/cleaning.jpg',
             'gallery_present' => '1',
-            'gallery' => ['assets/welcome.jpg', 'assets/detail.jpg'],
+            'gallery' => ['frontend/assets/images/welcome.jpg', 'frontend/assets/images/detail.jpg'],
         ])->assertSessionHasNoErrors();
-        $this->get(route('services.cleaning'))->assertOk()->assertSee('Gallery')->assertSee('assets/detail.jpg');
+        $this->get(route('services.cleaning'))->assertOk()->assertSee('Gallery')->assertSee('frontend/assets/images/detail.jpg');
         $this->patch(route('admin.content.quick-edit', ['services', $service->id]), [
             'title' => 'Updated service',
             'status' => 'published',
         ])->assertSessionHasNoErrors();
-        $this->assertSame(['assets/welcome.jpg', 'assets/detail.jpg'], $service->fresh()->gallery);
+        $this->assertSame(['frontend/assets/images/welcome.jpg', 'frontend/assets/images/detail.jpg'], $service->fresh()->gallery);
         $this->get(route('admin.services.index'))->assertOk()->assertSee('Updated service')->assertSee('Cleaning, General');
     }
 

@@ -15,12 +15,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Create Account | Sayo Bright Future CMS</title>
-    <link rel="icon" href="{{ asset('assets/sayo.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('backend/assets/images/sayo.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{ asset('css/admin-login.css') }}?v={{ filemtime(public_path('css/admin-login.css')) }}" rel="stylesheet">
+    <link href="{{ asset('backend/assets/css/admin-login.css') }}?v={{ filemtime(public_path('backend/assets/css/admin-login.css')) }}" rel="stylesheet">
 </head>
 <body>
     <main class="admin-login admin-login--reversed">
@@ -29,7 +29,7 @@
                 <div class="login-content">
                     <div class="login-brand">
                         <div class="login-logo-badge">
-                            <img class="login-logo brand-mark" src="{{ asset('assets/sayo.svg') }}" alt="Sayo Bright Future">
+                            <img class="login-logo brand-mark" src="{{ asset('backend/assets/images/sayo.svg') }}" alt="Sayo Bright Future">
                         </div>
                         <div class="login-brand-text">
                             <span class="login-brand-name">Sayo Bright Future</span>
@@ -109,10 +109,6 @@
                     @endif
                 </h2>
                 <p>{{ $registerWelcomeDesc }}</p>
-
-                <div class="welcome-footer">
-                    <span>Sayo Bright Future CMS &middot; Laravel 11 &middot; Protected Admin Portal</span>
-                </div>
             </div>
         </aside>
     </main>

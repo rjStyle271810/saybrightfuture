@@ -6,6 +6,8 @@
     $introDesc = get_field('about_intro_description', $page) ?: $page?->content;
     $bannerImg = $page?->banner_image ?: option_field('common_banner');
     $bannerImgUrl = $bannerImg ? (\Illuminate\Support\Str::startsWith($bannerImg, ['http://', 'https://']) ? $bannerImg : asset($bannerImg)) : null;
+    $aboutImg1 = get_field('about_image_1', $page);
+    $aboutImg1Url = $aboutImg1 ? (\Illuminate\Support\Str::startsWith($aboutImg1, ['http://', 'https://']) ? $aboutImg1 : asset($aboutImg1)) : null;
     $aboutImg2 = get_field('about_image_2', $page);
     $aboutImg2Url = $aboutImg2 ? (\Illuminate\Support\Str::startsWith($aboutImg2, ['http://', 'https://']) ? $aboutImg2 : asset($aboutImg2)) : null;
     $sectionHeading = get_field('about_section_heading', $page);
@@ -16,7 +18,7 @@
     $wwdDesc = get_field('about_services_description', $page);
 @endphp
 
-<section class="page-intro section">
+<section class="page-intro section{{ !empty($bannerImgUrl) ? ' has-banner-image' : '' }}"@if(!empty($bannerImgUrl)) style="background-image: url('{{ $bannerImgUrl }}');"@endif>
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
@@ -33,9 +35,9 @@
 
 <section class="section">
   <div class="split wrap">
-    @if($bannerImgUrl || $aboutImg2Url)
+    @if($aboutImg1Url || $aboutImg2Url)
       <figure class="collage">
-        @if($bannerImgUrl)<img src="{{ $bannerImgUrl }}" alt="{{ $page?->title ?? '' }}" loading="lazy" decoding="async">@endif
+        @if($aboutImg1Url)<img src="{{ $aboutImg1Url }}" alt="{{ $page?->title ?? '' }}" loading="lazy" decoding="async">@endif
         @if($aboutImg2Url)<img src="{{ $aboutImg2Url }}" alt="{{ $page?->title ?? '' }}" loading="lazy" decoding="async">@endif
       </figure>
     @endif

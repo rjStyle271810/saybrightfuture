@@ -62,8 +62,8 @@ class BlogCategoriesAndTagsTest extends TestCase
             'name' => 'Independent Housing',
             'slug' => 'independent-housing',
             'description' => 'Specialized disability accommodation and housing options.',
-            'banner_image' => '/assets/hero.jpg',
-            'thumbnail_image' => '/assets/hero.jpg',
+            'banner_image' => '/frontend/assets/images/hero.jpg',
+            'thumbnail_image' => '/frontend/assets/images/hero.jpg',
         ];
 
         $response = $this->actingAs($this->admin)->post(route('admin.blog.categories.store'), $postData);

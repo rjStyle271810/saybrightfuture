@@ -64,14 +64,17 @@
 
                         <div class="tab-content" id="acf_tab_content_{{ $group->id }}">
                             @foreach($tabSections as $tabLabel => $tabFields)
-                                @php $tabSlug = Str::slug($tabLabel . '_' . $loop->index, '_'); @endphp
+                                @php
+                                    $tabSlug = Str::slug($tabLabel . '_' . $loop->index, '_');
+                                    $tabTypeCounts = collect($tabFields)->countBy('type')->all();
+                                @endphp
                                 <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}" 
                                      id="tab_pane_{{ $group->id }}_{{ $tabSlug }}" 
                                      role="tabpanel"
                                      aria-labelledby="tab_btn_{{ $group->id }}_{{ $tabSlug }}">
                                     <div class="row g-4">
                                         @foreach($tabFields as $field)
-                                            @include('admin.acf.field-wrapper', ['field' => $field, 'fieldValues' => $fieldValues])
+                                            @include('admin.acf.field-wrapper', ['field' => $field, 'fieldValues' => $fieldValues, 'siblingTypeCounts' => $tabTypeCounts])
                                         @endforeach
                                     </div>
                                 </div>
@@ -79,9 +82,10 @@
                         </div>
                     @else
                         {{-- Standard Grid Layout --}}
+                        @php $groupTypeCounts = $group->fields->countBy('type')->all(); @endphp
                         <div class="row g-4">
                             @foreach($group->fields as $field)
-                                @include('admin.acf.field-wrapper', ['field' => $field, 'fieldValues' => $fieldValues])
+                                @include('admin.acf.field-wrapper', ['field' => $field, 'fieldValues' => $fieldValues, 'siblingTypeCounts' => $groupTypeCounts])
                             @endforeach
                         </div>
                     @endif
@@ -317,6 +321,45 @@
                 if (wrapper) acfSyncRepeaterUniqueSelects(wrapper);
             };
 
+            function acfReindexRepeaterRows(tbody) {
+                const rows = tbody.querySelectorAll('tr[data-row]');
+                rows.forEach((r, idx) => {
+                    r.setAttribute('data-row', idx);
+                    const numCell = r.querySelector('.row-num');
+                    if (numCell) numCell.textContent = idx + 1;
+                    r.querySelectorAll('input, textarea, select').forEach(input => {
+                        if (input.name) {
+                            input.name = input.name.replace(/\[\d+\]/, '[' + idx + ']');
+                        }
+                        if (input.id) {
+                            input.id = input.id.replace(/_\d+_/, '_' + idx + '_');
+                        }
+                    });
+                });
+            }
+
+            window.acfInsertRepeaterRowBefore = function(btn, fieldName) {
+                const row = btn.closest('tr');
+                const tbody = row.closest('tbody');
+                const tpl = document.getElementById('tpl_' + fieldName);
+                if (!row || !tbody || !tpl) return;
+
+                const nextIndex = tbody.querySelectorAll('tr[data-row]').length;
+                const html = tpl.innerHTML
+                    .replace(/__INDEX__/g, nextIndex)
+                    .replace(/__NUM__/g, nextIndex + 1);
+
+                const tempDiv = document.createElement('tbody');
+                tempDiv.innerHTML = html;
+                const newRow = tempDiv.firstElementChild;
+                tbody.insertBefore(newRow, row);
+
+                acfReindexRepeaterRows(tbody);
+                acfInitElements(newRow);
+                const wrapper = tbody.closest('.acf-repeater-wrapper');
+                if (wrapper) acfSyncRepeaterUniqueSelects(wrapper);
+            };
+
             window.acfRemoveRepeaterRow = function(btn) {
                 if (!confirm('Are you sure you want to remove this row?')) return;
                 const row = btn.closest('tr');
@@ -332,16 +375,7 @@
                     tr.innerHTML = `<td colspan="${colCount}" class="text-center text-muted small py-3 fst-italic">No rows added yet. Click "+ Add Row" below.</td>`;
                     tbody.appendChild(tr);
                 } else {
-                    rows.forEach((r, idx) => {
-                        r.setAttribute('data-row', idx);
-                        const numCell = r.querySelector('.row-num');
-                        if (numCell) numCell.textContent = idx + 1;
-                        r.querySelectorAll('input, textarea, select').forEach(input => {
-                            if (input.name) {
-                                input.name = input.name.replace(/\[\d+\]/, '[' + idx + ']');
-                            }
-                        });
-                    });
+                    acfReindexRepeaterRows(tbody);
                 }
 
                 if (wrapper) acfSyncRepeaterUniqueSelects(wrapper);

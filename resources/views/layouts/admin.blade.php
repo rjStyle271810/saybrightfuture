@@ -18,7 +18,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'CMS &amp; Administration') | Sayo Bright Future Support</title>
-    <link rel="icon" href="{{ asset('assets/sayo.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('backend/assets/images/sayo.svg') }}" type="image/svg+xml">
     
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Apex Shadcn + ACF Admin CSS -->
-    <link href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}" rel="stylesheet">
+    <link href="{{ asset('backend/assets/css/admin.css') }}?v={{ filemtime(public_path('backend/assets/css/admin.css')) }}" rel="stylesheet">
     @if ($themeKey !== 'default')
         <style>
             :root {
@@ -58,7 +58,7 @@
         <aside class="admin-sidebar" id="adminSidebar">
             <div class="sidebar-brand-box">
                 <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center text-decoration-none gap-2">
-                    <img class="admin-brand-logo brand-mark" src="{{ asset('assets/sayo.svg') }}" alt="">
+                    <img class="admin-brand-logo brand-mark" src="{{ asset('backend/assets/images/sayo.svg') }}" alt="">
                     <span class="brand-name">
                         Sayo Bright Future
                     </span>

@@ -35,7 +35,7 @@
       <a class="button" href="{{ route('contact') }}?service=accommodation">Enquire About Accommodation</a>
     </div>
     <div class="interior-photo">
-      <img src="{{ asset($service?->banner_image ?: ($service?->image ?: 'assets/accommodation.jpg')) }}" alt="A bright living room with a sofa and large windows" fetchpriority="high">
+      <img src="{{ asset($service?->banner_image ?: ($service?->image ?: 'frontend/assets/images/accommodation.jpg')) }}" alt="A bright living room with a sofa and large windows" fetchpriority="high">
     </div>
   </div>
 </section>

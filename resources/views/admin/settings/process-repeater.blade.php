@@ -17,5 +17,5 @@
     </template>
 </fieldset>
 @push('scripts')
-<script src="{{ asset('js/process-repeater.js') }}" defer></script>
+<script src="{{ asset('backend/assets/js/process-repeater.js') }}" defer></script>
 @endpush

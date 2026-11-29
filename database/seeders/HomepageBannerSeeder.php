@@ -11,9 +11,9 @@ class HomepageBannerSeeder extends Seeder
     public function run(): void
     {
         $images = [
-            'assets/hero.jpg' => ['Support at Home', 'A support worker greets a woman at home'],
-            'assets/cleaning.jpg' => ['Home Cleaning', 'A woman wipes a kitchen counter'],
-            'assets/comfort.jpg' => ['Comfortable Living Space', 'Sunlight falls across a living room sofa'],
+            'frontend/assets/images/hero.jpg' => ['Support at Home', 'A support worker greets a woman at home'],
+            'frontend/assets/images/cleaning.jpg' => ['Home Cleaning', 'A woman wipes a kitchen counter'],
+            'frontend/assets/images/comfort.jpg' => ['Comfortable Living Space', 'Sunlight falls across a living room sofa'],
         ];
 
         foreach ($images as $path => [$title, $alt]) {
@@ -28,13 +28,13 @@ class HomepageBannerSeeder extends Seeder
         $banners = [
             ['support-at-home', 'Accommodation support', 'Support for everyday living',
                 'Tell us what matters at home. We’ll talk through your routines, preferences and the practical support you’re looking for.',
-                'assets/hero.jpg', 'Explore accommodation support', '/services/accommodation-support', 'Support that starts with you'],
+                'frontend/assets/images/hero.jpg', 'Explore accommodation support', '/services/accommodation-support', 'Support that starts with you'],
             ['home-cleaning', 'Professional cleaning', 'A clean home on your terms',
                 'From regular cleaning to help with specific rooms, let us know which tasks you want to prioritise and when you need them done.',
-                'assets/cleaning.jpg', 'Explore cleaning services', '/services/cleaning', 'Care in the details'],
+                'frontend/assets/images/cleaning.jpg', 'Explore cleaning services', '/services/cleaning', 'Care in the details'],
             ['comfortable-living', 'Our approach', 'Make your space feel like home',
                 'We start by listening. Share what would make your home more comfortable, and we’ll discuss the options and next steps.',
-                'assets/comfort.jpg', 'See how we work', '/our-approach', 'Comfort comes first'],
+                'frontend/assets/images/comfort.jpg', 'See how we work', '/our-approach', 'Comfort comes first'],
         ];
 
         foreach ($banners as $index => [$slug, $eyebrow, $title, $content, $image, $button, $url, $caption]) {

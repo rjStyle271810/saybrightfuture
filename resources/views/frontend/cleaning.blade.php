@@ -18,7 +18,7 @@
 <section class="section">
   <div class="split wrap">
     <div class="interior-photo">
-      <img src="{{ asset($service?->banner_image ?: ($service?->image ?: 'assets/cleaning.jpg')) }}" alt="A woman wipes a kitchen counter with a cloth and spray bottle" fetchpriority="high">
+      <img src="{{ asset($service?->banner_image ?: ($service?->image ?: 'frontend/assets/images/cleaning.jpg')) }}" alt="A woman wipes a kitchen counter with a cloth and spray bottle" fetchpriority="high">
     </div>
     <div class="stack prose">
       <h2>Cleaning for the spaces you use every day.</h2>

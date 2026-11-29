@@ -25,8 +25,8 @@ class VuexyThemeAndAuthTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Welcome to');
-        $response->assertSee(asset('assets/sayo.svg'));
-        $response->assertSee(asset('css/admin-login.css'));
+        $response->assertSee(asset('backend/assets/images/sayo.svg'));
+        $response->assertSee(asset('backend/assets/css/admin-login.css'));
         $response->assertSee(route('login.submit'));
         $response->assertSee(route('register'));
         $response->assertSee(route('password.request'));

@@ -45,7 +45,7 @@ class SeoEditorTest extends TestCase
             'meta_title' => 'Cleaning & support',
             'og_title' => 'Social card headline',
             'og_description' => 'Social card description',
-            'og_image' => 'assets/hero.jpg',
+            'og_image' => 'frontend/assets/images/hero.jpg',
             'twitter_title' => 'X card headline',
             'twitter_card' => 'summary',
         ])->assertSessionHasNoErrors();
@@ -55,7 +55,7 @@ class SeoEditorTest extends TestCase
             ->assertSee('<meta property="og:title" content="Social card headline">', false)
             ->assertSee('<meta name="twitter:title" content="X card headline">', false)
             ->assertSee('<meta name="twitter:description" content="Social card description">', false)
-            ->assertSee('<meta name="twitter:image" content="'.asset('assets/hero.jpg').'">', false)
+            ->assertSee('<meta name="twitter:image" content="'.asset('frontend/assets/images/hero.jpg').'">', false)
             ->assertSee('<meta name="twitter:card" content="summary">', false);
     }
 
@@ -66,7 +66,7 @@ class SeoEditorTest extends TestCase
         $page->update([
             'og_title' => 'Shared social headline',
             'og_description' => 'Shared social description',
-            'og_image' => 'assets/hero.jpg',
+            'og_image' => 'frontend/assets/images/hero.jpg',
             'twitter_title' => null,
             'twitter_description' => null,
             'twitter_image' => null,
@@ -78,7 +78,7 @@ class SeoEditorTest extends TestCase
         $this->get(route('about'))->assertOk()
             ->assertSee('<meta name="twitter:title" content="Shared social headline">', false)
             ->assertSee('<meta name="twitter:description" content="Shared social description">', false)
-            ->assertSee('<meta name="twitter:image" content="'.asset('assets/hero.jpg').'">', false);
+            ->assertSee('<meta name="twitter:image" content="'.asset('frontend/assets/images/hero.jpg').'">', false);
 
         $page->update(['twitter_title' => 'Existing custom title']);
         $this->get(route('admin.pages.edit', $page))->assertOk()->assertSee('Existing X overrides');

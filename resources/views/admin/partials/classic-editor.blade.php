@@ -52,6 +52,6 @@
 </div>
 @once
     @push('scripts')
-        <script src="{{ asset('js/classic-editor.js') }}?v={{ filemtime(public_path('js/classic-editor.js')) }}" defer></script>
+        <script src="{{ asset('backend/assets/js/classic-editor.js') }}?v={{ filemtime(public_path('backend/assets/js/classic-editor.js')) }}" defer></script>
     @endpush
 @endonce

@@ -53,7 +53,7 @@
                         @if($banner->mobile_image)
                             <source media="(max-width: 700px)" srcset="{{ asset($banner->mobile_image) }}">
                         @endif
-                        <img src="{{ asset($banner->image ?: 'assets/hero.jpg') }}" alt="{{ $bannerImages->has($banner->image) ? ($bannerImages->get($banner->image)->alt_text ?? '') : ($banner->image_alt ?? '') }}"
+                        <img src="{{ asset($banner->image ?: 'frontend/assets/images/hero.jpg') }}" alt="{{ $bannerImages->has($banner->image) ? ($bannerImages->get($banner->image)->alt_text ?? '') : ($banner->image_alt ?? '') }}"
                              @if($loop->first) fetchpriority="high" @else loading="lazy" @endif>
                     </picture>
                 </figure>
@@ -65,7 +65,7 @@
             <button class="home-banner-arrow home-banner-arrow--prev" type="button" data-banner-prev aria-label="Previous banner" title="Previous banner"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
             <button class="home-banner-arrow home-banner-arrow--next" type="button" data-banner-next aria-label="Next banner" title="Next banner"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
             <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}" defer></script>
-            <script src="{{ asset('js/home-banner.js') }}?v={{ filemtime(public_path('js/home-banner.js')) }}" defer></script>
+            <script src="{{ asset('frontend/assets/js/home-banner.js') }}?v={{ filemtime(public_path('frontend/assets/js/home-banner.js')) }}" defer></script>
         @endif
     </section>
 @endif

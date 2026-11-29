@@ -39,26 +39,26 @@ return new class extends Migration
             'accommodation-support' => [
                 'name' => 'Accommodation Support',
                 'description' => 'Guidance and support solutions for assisted and independent living accommodations.',
-                'banner_image' => '/assets/hero.jpg',
-                'thumbnail_image' => '/assets/hero.jpg',
+                'banner_image' => '/frontend/assets/images/hero.jpg',
+                'thumbnail_image' => '/frontend/assets/images/hero.jpg',
             ],
             'home-cleaning' => [
                 'name' => 'Home Cleaning',
                 'description' => 'Professional domestic and specialized sanitization services for tidy living spaces.',
-                'banner_image' => '/assets/about.jpg',
-                'thumbnail_image' => '/assets/about.jpg',
+                'banner_image' => '/frontend/assets/images/about.jpg',
+                'thumbnail_image' => '/frontend/assets/images/about.jpg',
             ],
             'independent-living' => [
                 'name' => 'Independent Living',
                 'description' => 'Skill-building, home routines, and independence empowerment for participants.',
-                'banner_image' => '/assets/home.jpg',
-                'thumbnail_image' => '/assets/home.jpg',
+                'banner_image' => '/frontend/assets/images/home.jpg',
+                'thumbnail_image' => '/frontend/assets/images/home.jpg',
             ],
             'service-guides' => [
                 'name' => 'Service Guides',
                 'description' => 'Clear practical resources, planning advice, and helpful care directories.',
-                'banner_image' => '/assets/hero.jpg',
-                'thumbnail_image' => '/assets/hero.jpg',
+                'banner_image' => '/frontend/assets/images/hero.jpg',
+                'thumbnail_image' => '/frontend/assets/images/hero.jpg',
             ],
         ];
 

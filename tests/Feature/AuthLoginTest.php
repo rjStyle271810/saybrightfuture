@@ -164,7 +164,7 @@ class AuthLoginTest extends TestCase
     {
         $registerResponse = $this->get(route('register'));
         $registerResponse->assertStatus(200);
-        $registerResponse->assertSee('css/admin-login.css', false);
+        $registerResponse->assertSee('backend/assets/css/admin-login.css', false);
         $registerResponse->assertSee('admin-login--reversed', false);
         $registerResponse->assertSee('placeholder=" "', false);
 
@@ -175,7 +175,7 @@ class AuthLoginTest extends TestCase
 
         $forgotResponse = $this->get(route('password.request'));
         $forgotResponse->assertStatus(200);
-        $forgotResponse->assertSee('css/admin-login.css', false);
+        $forgotResponse->assertSee('backend/assets/css/admin-login.css', false);
         $forgotResponse->assertSee('placeholder=" "', false);
         $this->assertMatchesRegularExpression('/<input[^>]*id="email"[^>]*placeholder=" "/', $forgotResponse->getContent());
 

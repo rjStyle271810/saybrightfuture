@@ -3,7 +3,7 @@
      data-site-root="{{ url('/') }}"
      data-published-url="{{ $record?->slug ? \App\Support\ContentPermalink::url($record) : '' }}"
      data-base-url="{{ url($isService ? '/services' : '/') }}"
-     data-default-image="{{ asset($isService ? ($record?->image ?: 'assets/hero.jpg') : 'assets/hero.jpg') }}">
+     data-default-image="{{ asset($isService ? ($record?->image ?: 'frontend/assets/images/hero.jpg') : 'frontend/assets/images/hero.jpg') }}">
     <section class="seo-section">
         <h3 class="seo-section-heading">Focus keyphrase</h3>
         <div class="seo-section-body">
@@ -54,5 +54,5 @@
 </div>
 
 @push('scripts')
-<script src="{{ asset('js/admin-seo-editor.js') }}?v={{ filemtime(public_path('js/admin-seo-editor.js')) }}"></script>
+<script src="{{ asset('backend/assets/js/admin-seo-editor.js') }}?v={{ filemtime(public_path('backend/assets/js/admin-seo-editor.js')) }}"></script>
 @endpush

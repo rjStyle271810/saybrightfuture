@@ -6,13 +6,15 @@
     $introDesc = get_field('approach_intro_description', $page) ?: $page?->content;
     $bannerImg = $page?->banner_image ?: option_field('common_banner');
     $bannerImgUrl = $bannerImg ? (\Illuminate\Support\Str::startsWith($bannerImg, ['http://', 'https://']) ? $bannerImg : asset($bannerImg)) : null;
+    $detailsImg = get_field('approach_details_image', $page);
+    $detailsImgUrl = $detailsImg ? (\Illuminate\Support\Str::startsWith($detailsImg, ['http://', 'https://']) ? $detailsImg : asset($detailsImg)) : null;
     $detailsHeading = get_field('approach_details_heading', $page);
     $benefits = get_field('approach_benefits', $page);
     $processHeading = get_field('approach_process_heading', $page);
     $steps = get_field('approach_process_steps', $page);
 @endphp
 
-<section class="page-intro section">
+<section class="page-intro section{{ !empty($bannerImgUrl) ? ' has-banner-image' : '' }}"@if(!empty($bannerImgUrl)) style="background-image: url('{{ $bannerImgUrl }}');"@endif>
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
@@ -29,9 +31,9 @@
 
 <section class="section">
   <div class="split wrap">
-    @if($bannerImgUrl)
+    @if($detailsImgUrl)
       <div class="benefit-photo">
-        <img src="{{ $bannerImgUrl }}" alt="{{ $page?->title ?? '' }}" fetchpriority="high">
+        <img src="{{ $detailsImgUrl }}" alt="{{ $page?->title ?? '' }}" fetchpriority="high">
       </div>
     @endif
     <div class="stack">

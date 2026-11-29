@@ -80,7 +80,7 @@ class DatabaseSeeder extends Seeder
                     'Flexible scheduling and attentive support workers'
                 ],
                 'icon' => 'home',
-                'image' => 'assets/accommodation.jpg',
+                'image' => 'frontend/assets/images/accommodation.jpg',
                 'status' => 'published',
                 'sort_order' => 1,
             ]
@@ -100,7 +100,7 @@ class DatabaseSeeder extends Seeder
                     'Consistent and trustworthy cleaning staff'
                 ],
                 'icon' => 'sparkles',
-                'image' => 'assets/cleaning.jpg',
+                'image' => 'frontend/assets/images/cleaning.jpg',
                 'status' => 'published',
                 'sort_order' => 2,
             ]

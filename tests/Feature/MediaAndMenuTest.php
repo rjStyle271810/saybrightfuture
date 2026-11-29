@@ -103,17 +103,21 @@ class MediaAndMenuTest extends TestCase
             ]
         );
 
-        $response = $this->actingAs($this->superadmin)->put(route('admin.media.update', $media), [
-            'title' => 'Updated Media Title',
-            'alt_text' => 'Updated Alt Text Accessibility Description',
-        ]);
+        try {
+            $response = $this->actingAs($this->superadmin)->put(route('admin.media.update', $media), [
+                'title' => 'Updated Media Title',
+                'alt_text' => 'Updated Alt Text Accessibility Description',
+            ]);
 
-        $response->assertRedirect(route('admin.media.index', ['selected' => $media->id]));
-        $this->assertDatabaseHas('media', [
-            'id' => $media->id,
-            'title' => 'Updated Media Title',
-            'alt_text' => 'Updated Alt Text Accessibility Description',
-        ]);
+            $response->assertRedirect(route('admin.media.index', ['selected' => $media->id]));
+            $this->assertDatabaseHas('media', [
+                'id' => $media->id,
+                'title' => 'Updated Media Title',
+                'alt_text' => 'Updated Alt Text Accessibility Description',
+            ]);
+        } finally {
+            $media->forceDelete();
+        }
     }
 
     public function test_superadmin_can_update_media_asset_via_ajax_json(): void
@@ -133,27 +137,31 @@ class MediaAndMenuTest extends TestCase
             ]
         );
 
-        $response = $this->actingAs($this->superadmin)->json('PUT', route('admin.media.update', $media), [
-            'title' => 'AJAX Title After',
-            'alt_text' => 'AJAX Alt After Description',
-        ]);
+        try {
+            $response = $this->actingAs($this->superadmin)->json('PUT', route('admin.media.update', $media), [
+                'title' => 'AJAX Title After',
+                'alt_text' => 'AJAX Alt After Description',
+            ]);
 
-        $response->assertStatus(200);
-        $response->assertJson([
-            'success' => true,
-            'media' => [
+            $response->assertStatus(200);
+            $response->assertJson([
+                'success' => true,
+                'media' => [
+                    'id' => $media->id,
+                    'title' => 'AJAX Title After',
+                    'alt_text' => 'AJAX Alt After Description',
+                ],
+                'message' => 'Attachment details updated successfully.',
+            ]);
+
+            $this->assertDatabaseHas('media', [
                 'id' => $media->id,
                 'title' => 'AJAX Title After',
                 'alt_text' => 'AJAX Alt After Description',
-            ],
-            'message' => 'Attachment details updated successfully.',
-        ]);
-
-        $this->assertDatabaseHas('media', [
-            'id' => $media->id,
-            'title' => 'AJAX Title After',
-            'alt_text' => 'AJAX Alt After Description',
-        ]);
+            ]);
+        } finally {
+            $media->forceDelete();
+        }
     }
 
     public function test_media_index_with_selected_parameter_preselects_asset(): void
@@ -173,12 +181,16 @@ class MediaAndMenuTest extends TestCase
             ]
         );
 
-        $response = $this->actingAs($this->superadmin)->get(route('admin.media.index', ['selected' => $media->id]));
-        $response->assertStatus(200);
-        $response->assertSee('value="Preselect Target"', false);
-        $response->assertSee('Preselected Alt Text');
-        $response->assertSee('#' . $media->id);
-        $response->assertSee('Attachment Details');
-        $response->assertSee('name="alt_text"', false);
+        try {
+            $response = $this->actingAs($this->superadmin)->get(route('admin.media.index', ['selected' => $media->id]));
+            $response->assertStatus(200);
+            $response->assertSee('value="Preselect Target"', false);
+            $response->assertSee('Preselected Alt Text');
+            $response->assertSee('#' . $media->id);
+            $response->assertSee('Attachment Details');
+            $response->assertSee('name="alt_text"', false);
+        } finally {
+            $media->forceDelete();
+        }
     }
 }

@@ -299,6 +299,7 @@ class CleanWpAcfSeeder extends Seeder
         $this->createField($aboutGroup->id, null, 'Intro Description', 'about_intro_description', 'field_about_intro_description', 'textarea', $aOrder++, ['options' => ['rows' => 3]]);
 
         $this->createField($aboutGroup->id, null, 'Story & Values', 'tab_about_story', 'field_about_tab_story', 'tab', $aOrder++);
+        $this->createField($aboutGroup->id, null, 'Primary Image', 'about_image_1', 'field_about_image_1', 'image', $aOrder++);
         $this->createField($aboutGroup->id, null, 'Secondary Image', 'about_image_2', 'field_about_image_2', 'image', $aOrder++);
         $this->createField($aboutGroup->id, null, 'Section Heading', 'about_section_heading', 'field_about_section_heading', 'text', $aOrder++);
         $this->createField($aboutGroup->id, null, 'Section Content', 'about_section_body', 'field_about_section_body', 'wysiwyg', $aOrder++, ['options' => ['rows' => 8]]);
@@ -331,6 +332,7 @@ class CleanWpAcfSeeder extends Seeder
 
         $this->createField($approachGroup->id, null, 'Care Details', 'tab_approach_details', 'field_approach_tab_details', 'tab', $apOrder++);
         $this->createField($approachGroup->id, null, 'Details Heading', 'approach_details_heading', 'field_approach_details_heading', 'text', $apOrder++);
+        $this->createField($approachGroup->id, null, 'Section Image', 'approach_details_image', 'field_approach_details_image', 'image', $apOrder++);
         $apBenefits = $this->createField($approachGroup->id, null, 'Care Pillars', 'approach_benefits', 'field_approach_benefits', 'repeater', $apOrder++, ['options' => ['button_label' => 'Add Pillar']]);
         $this->createField($approachGroup->id, $apBenefits->id, 'Title', 'title', 'field_ap_benefit_title', 'text', 1);
         $this->createField($approachGroup->id, $apBenefits->id, 'Description', 'description', 'field_ap_benefit_desc', 'textarea', 2);
@@ -507,7 +509,7 @@ class CleanWpAcfSeeder extends Seeder
 
         // General Settings (Options Page: entity_type = 'option', entity_id = 0)
         $generalDefaults = [
-            'header_logo' => 'assets/sayo.svg',
+            'header_logo' => 'frontend/assets/images/sayo.svg',
             'header_cta_button' => ['title' => 'Get in Touch', 'url' => '/contact', 'target' => '_self'],
             'header_announcement_bar' => 'NDIS-friendly accommodation support & trusted home cleaning across Victoria.',
             'company_information' => [
@@ -546,7 +548,7 @@ class CleanWpAcfSeeder extends Seeder
                 ['title' => 'Respectful in-home care', 'description' => 'Calm, person-centred support tailored around your daily routines and privacy.'],
                 ['title' => 'Flexible scheduling', 'description' => 'Regular weekly visits, short-term assistance, or one-off deep cleans.'],
             ],
-            'why_image' => 'assets/why.jpg',
+            'why_image' => 'frontend/assets/images/why.jpg',
             'cta_eyebrow' => 'Get Started',
             'cta_title' => 'Ready for practical support you can rely on?',
             'cta_content' => 'Reach out to discuss accommodation support or home cleaning in Caroline Springs and surrounding suburbs.',
@@ -570,13 +572,13 @@ class CleanWpAcfSeeder extends Seeder
                 'home_welcome_eyebrow' => 'Welcome',
                 'welcome_title' => 'Making everyday living feel <em>easier.</em>',
                 'welcome_content' => "<p>Sayo Bright Future Support is based in Caroline Springs and provides accommodation support and dependable cleaning services designed around comfort, dignity, and consistency.</p>\n<ul>\n  <li>Person-centred, respectful support</li>\n  <li>Reliable residential &amp; deep cleaning</li>\n  <li>Clear communication &amp; local care</li>\n</ul>",
-                'welcome_image_1' => 'assets/welcome.jpg',
-                'welcome_image_2' => 'assets/detail.jpg',
+                'welcome_image_1' => 'frontend/assets/images/welcome.jpg',
+                'welcome_image_2' => 'frontend/assets/images/detail.jpg',
                 'welcome_button' => ['title' => 'Learn More About Us', 'url' => '/about', 'target' => '_self'],
                 'home_services_eyebrow' => 'Our Services',
                 'services_title' => 'Thoughtful services for better everyday living.',
                 'services_description' => 'Find out how we can help you or someone you care for live more comfortably and independently.',
-                'feature_image' => 'assets/comfort.jpg',
+                'feature_image' => 'frontend/assets/images/comfort.jpg',
                 'feature_title' => 'Creating spaces where comfort comes first.',
                 'feature_description' => 'From accommodation-related support to spotless home upkeep, our team focuses on detail, warmth, and reliability.',
                 'feature_button' => ['title' => 'Talk to Our Team', 'url' => '/contact', 'target' => '_self'],
@@ -838,6 +840,83 @@ class CleanWpAcfSeeder extends Seeder
      */
     public function seedInnerPagesAndData(): void
     {
+        // 0. Sync newly added image fields for About Page Section & Our Approach Page Section
+        $aboutGroup = AcfFieldGroup::withTrashed()->where('key', 'group_about_page_section')->first();
+        if ($aboutGroup) {
+            if ($aboutGroup->trashed()) {
+                $aboutGroup->restore();
+            }
+
+            AcfField::updateOrCreate(
+                ['key' => 'field_about_image_1'],
+                [
+                    'field_group_id' => $aboutGroup->id,
+                    'parent_id' => null,
+                    'label' => 'Primary Image',
+                    'name' => 'about_image_1',
+                    'type' => 'image',
+                    'required' => false,
+                    'options' => null,
+                    'sort_order' => 5,
+                ]
+            );
+
+            $aboutOrderMap = [
+                'field_about_tab_intro' => 1,
+                'field_about_intro_eyebrow' => 2,
+                'field_about_intro_description' => 3,
+                'field_about_tab_story' => 4,
+                'field_about_image_1' => 5,
+                'field_about_image_2' => 6,
+                'field_about_section_heading' => 7,
+                'field_about_section_body' => 8,
+                'field_about_button' => 9,
+                'field_about_tab_wwd' => 10,
+                'field_about_services_heading' => 11,
+                'field_about_services_description' => 12,
+            ];
+            foreach ($aboutOrderMap as $key => $order) {
+                AcfField::where('key', $key)->update(['sort_order' => $order]);
+            }
+        }
+
+        $approachGroup = AcfFieldGroup::withTrashed()->where('key', 'group_approach_page_section')->first();
+        if ($approachGroup) {
+            if ($approachGroup->trashed()) {
+                $approachGroup->restore();
+            }
+
+            AcfField::updateOrCreate(
+                ['key' => 'field_approach_details_image'],
+                [
+                    'field_group_id' => $approachGroup->id,
+                    'parent_id' => null,
+                    'label' => 'Section Image',
+                    'name' => 'approach_details_image',
+                    'type' => 'image',
+                    'required' => false,
+                    'options' => null,
+                    'sort_order' => 6,
+                ]
+            );
+
+            $approachOrderMap = [
+                'field_approach_tab_intro' => 1,
+                'field_approach_intro_eyebrow' => 2,
+                'field_approach_intro_description' => 3,
+                'field_approach_tab_details' => 4,
+                'field_approach_details_heading' => 5,
+                'field_approach_details_image' => 6,
+                'field_approach_benefits' => 7,
+                'field_approach_tab_process' => 8,
+                'field_approach_process_heading' => 9,
+                'field_approach_process_steps' => 10,
+            ];
+            foreach ($approachOrderMap as $key => $order) {
+                AcfField::where('key', $key)->update(['sort_order' => $order]);
+            }
+        }
+
         // 1. Sync Contact Page Section tabs & fields
         $contactGroup = AcfFieldGroup::withTrashed()->updateOrCreate(
             ['key' => 'group_contact_page_section'],
@@ -1005,9 +1084,9 @@ HTML;
                 'template' => 'about',
                 'status' => 'published',
                 'sort_order' => 2,
+                'clear_banner_image' => true,
                 'defaults' => [
                     'subtitle' => 'Our Mission & Commitment',
-                    'banner_image' => 'assets/welcome.jpg',
                     'meta_title' => 'About Us | Sayo Bright Future Support',
                     'meta_description' => 'Learn more about Sayo Bright Future Support, our values, our local team, and our commitment to caring for participants and spaces in Victoria.',
                 ],
@@ -1018,9 +1097,9 @@ HTML;
                 'template' => 'approach',
                 'status' => 'published',
                 'sort_order' => 3,
+                'clear_banner_image' => true,
                 'defaults' => [
                     'subtitle' => 'Care Grounded in Respect',
-                    'banner_image' => 'assets/approach.jpg',
                     'meta_title' => 'Our Approach | Sayo Bright Future Support',
                     'meta_description' => 'Discover our person-first approach to accommodation support, residential cleaning, and participant well-being.',
                 ],
@@ -1116,6 +1195,10 @@ HTML;
                     }
                 }
 
+                if (!empty($spec['clear_banner_image'])) {
+                    $updates['banner_image'] = null;
+                }
+
                 $page->update($updates);
             } else {
                 $page = Page::create(array_merge([
@@ -1166,7 +1249,8 @@ HTML;
             'about' => [
                 'about_intro_eyebrow' => 'About Us',
                 'about_intro_description' => 'Sayo Bright Future Support is a Caroline Springs-based support and cleaning service built around dignity, reliability, and genuine care.',
-                'about_image_2' => 'assets/detail.jpg',
+                'about_image_1' => 'frontend/assets/images/welcome.jpg',
+                'about_image_2' => 'frontend/assets/images/detail.jpg',
                 'about_section_heading' => 'Supportive care and clean spaces that feel like home.',
                 'about_section_body' => "<p>We believe everyone deserves dependable everyday assistance and living environments that promote comfort, independence, and peace of mind. From practical accommodation support to thorough home cleaning, our local team shows up consistently and listens first.</p>\n<ul>\n  <li>Respectful, person-centred approach tailored to your routine</li>\n  <li>Consistent, vetted local support workers and cleaners</li>\n  <li>Clear communication with participants, families, and coordinators</li>\n</ul>",
                 'about_button' => ['title' => 'See Our Approach', 'url' => '/our-approach', 'target' => '_self'],
@@ -1177,6 +1261,7 @@ HTML;
                 'approach_intro_eyebrow' => 'Our Approach',
                 'approach_intro_description' => 'Every home and individual is different. We take time to understand your routines, preferences, and goals before shaping support around them.',
                 'approach_details_heading' => 'Care grounded in respect and consistency.',
+                'approach_details_image' => 'frontend/assets/images/approach.jpg',
                 'approach_benefits' => [
                     ['title' => 'Person-first listening', 'description' => 'We start by learning what matters most in your daily routine, home layout, and communication preferences.'],
                     ['title' => 'Calm, respectful presence', 'description' => 'Our team works thoughtfully in your space, upholding privacy, dignity, and clear boundaries at every visit.'],

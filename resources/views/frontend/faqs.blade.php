@@ -13,7 +13,7 @@
     $faqsSidebarBtn = is_array($faqsSidebarBtn) ? $faqsSidebarBtn : [];
 @endphp
 
-<section class="page-intro section">
+<section class="page-intro section{{ $bannerImgUrl ? ' has-banner-image' : '' }}" @if($bannerImgUrl) style="background-image: url('{{ $bannerImgUrl }}');" @endif>
   <div class="wrap">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{{ route('home') }}">Home</a>
@@ -23,9 +23,6 @@
     <div class="stack">
       @if(!empty($faqsEyebrow))<p class="eyebrow">{{ $faqsEyebrow }}</p>@endif
       @if(!empty($faqsTitle))<h1>{{ $faqsTitle }}</h1>@endif
-      @if($bannerImgUrl)
-        <img class="cms-public-image" src="{{ $bannerImgUrl }}" alt="{{ $faqsTitle ?? '' }}" loading="lazy">
-      @endif
       @if(!empty($faqsIntroDesc))<div>{!! \App\Support\RichText::render($faqsIntroDesc) !!}</div>@endif
     </div>
   </div>

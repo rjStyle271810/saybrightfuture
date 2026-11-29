@@ -183,6 +183,12 @@ summary { cursor: pointer; }
 .page-intro { background: var(--sage); border-bottom: 1px solid var(--line); }
 .page-intro h1 { font-size: clamp(2.55rem, 5.2vw, 4.8rem); }
 .page-intro p { max-width: 43rem; }
+.page-intro.has-banner-image { position: relative; background-size: cover; background-position: center; background-repeat: no-repeat; color: var(--white); }
+.page-intro.has-banner-image::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(16, 34, 30, 0.82) 0%, rgba(20, 62, 56, 0.72) 100%); z-index: 0; pointer-events: none; }
+.page-intro.has-banner-image > .wrap { position: relative; z-index: 1; }
+.page-intro.has-banner-image .breadcrumb, .page-intro.has-banner-image .breadcrumb a, .page-intro.has-banner-image p { color: var(--sage); }
+.page-intro.has-banner-image .eyebrow { color: var(--lime); }
+.page-intro.has-banner-image h1 { color: var(--white); }
 .breadcrumb { margin-bottom: .95rem; font-size: .875rem; }
 .breadcrumb a { text-underline-offset: .25em; }
 .prose { max-width: 45rem; }

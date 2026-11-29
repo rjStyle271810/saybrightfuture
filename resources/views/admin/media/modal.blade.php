@@ -1,5 +1,5 @@
 <div class="modal fade" id="mediaPickerModal" tabindex="-1" aria-labelledby="mediaPickerModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 85vw; width: 85vw;">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 92vw; width: 92vw;">
         <div class="modal-content">
             <div class="modal-header px-4">
                 <h2 class="modal-title h5" id="mediaPickerModalLabel">Choose an image</h2>

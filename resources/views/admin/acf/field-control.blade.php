@@ -777,9 +777,14 @@
                                 </td>
                             @endforeach
                             <td class="text-center">
-                                <button type="button" class="btn btn-sm btn-outline-danger p-1" onclick="acfRemoveRepeaterRow(this)" title="Remove row">
-                                    &times;
-                                </button>
+                                <div class="d-inline-flex flex-column align-items-center justify-content-center gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-success acf-repeater-action-btn" onclick="acfInsertRepeaterRowBefore(this, '{{ $field->name }}')" title="Add row before" aria-label="Add row before">
+                                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger acf-repeater-action-btn" onclick="acfRemoveRepeaterRow(this)" title="Remove row" aria-label="Remove row">
+                                        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -815,9 +820,14 @@
                     </td>
                 @endforeach
                 <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-outline-danger p-1" onclick="acfRemoveRepeaterRow(this)" title="Remove row">
-                        &times;
-                    </button>
+                    <div class="d-inline-flex flex-column align-items-center justify-content-center gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-success acf-repeater-action-btn" onclick="acfInsertRepeaterRowBefore(this, '{{ $field->name }}')" title="Add row before" aria-label="Add row before">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger acf-repeater-action-btn" onclick="acfRemoveRepeaterRow(this)" title="Remove row" aria-label="Remove row">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
                 </td>
             </tr>
         </template>

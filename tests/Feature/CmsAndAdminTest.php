@@ -94,7 +94,7 @@ class CmsAndAdminTest extends TestCase
         $response->assertSee('<span>ACF</span>', false);
         $response->assertSee('<span>Leads</span>', false);
         $response->assertDontSee('WordPress');
-        $response->assertSee(asset('assets/sayo.svg'));
+        $response->assertSee(asset('backend/assets/images/sayo.svg'));
         $response->assertSee('brand-mark');
 
         $this->get('/admin/inquiries')->assertStatus(200);

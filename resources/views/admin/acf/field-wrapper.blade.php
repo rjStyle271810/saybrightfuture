@@ -2,10 +2,13 @@
     $val = old('acf.' . $field->name, $fieldValues[$field->name] ?? $field->default_value);
     $fieldId = 'acf_field_' . $field->name;
     $type = $field->type ?? 'text';
+    $siblingCounts = $siblingTypeCounts ?? [];
+    $isHeadingField = str_contains(strtolower((string) $field->name), 'heading')
+        || str_contains(strtolower((string) $field->label), 'heading');
     $isFullWidth = in_array($type, [
         'textarea', 'wysiwyg', 'repeater', 'flexible_content',
         'gallery', 'google_map', 'accordion', 'message', 'group'
-    ]);
+    ]) || $isHeadingField || (in_array($type, ['text', 'image', 'link'], true) && (($siblingCounts[$type] ?? 1) <= 1));
     $wrapperOpts = $field->options['wrapper'] ?? [];
     $wrapperWidth = !empty($wrapperOpts['width']) ? (int) $wrapperOpts['width'] : null;
     $wrapperClass = trim((string) ($wrapperOpts['class'] ?? ''));

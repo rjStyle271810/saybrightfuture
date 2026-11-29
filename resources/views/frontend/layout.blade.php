@@ -28,8 +28,8 @@
       $socialImage = $imageUrl($seoRecord?->og_image)
           ?? $imageUrl($service->image ?? null)
           ?? $imageUrl(is_string($defaultOgImage) ? $defaultOgImage : null)
-          ?? asset('assets/hero.jpg');
-      $faviconUrl = $site_brand['favicon_url'] ?? asset('assets/sayo.svg');
+          ?? asset('frontend/assets/images/hero.jpg');
+      $faviconUrl = $site_brand['favicon_url'] ?? asset('frontend/assets/images/sayo.svg');
       $faviconType = Str::endsWith(strtolower($faviconUrl), '.svg')
           ? 'image/svg+xml'
           : (Str::endsWith(strtolower($faviconUrl), '.png')
@@ -47,7 +47,7 @@
   <meta property="og:description" content="{{ $socialDescription }}">
   <meta property="og:url" content="{{ $canonicalUrl }}">
   <meta property="og:image" content="{{ $socialImage }}">
-  @if($socialImage === asset('assets/hero.jpg'))
+  @if($socialImage === asset('frontend/assets/images/hero.jpg'))
     <meta property="og:image:alt" content="A support worker greets an older woman at home">
   @endif
   <meta name="twitter:card" content="{{ $seoRecord?->twitter_card ?: $defaultTwitterCard }}">
@@ -60,7 +60,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@1,500&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('assets/styles.css') }}?v={{ filemtime(public_path('assets/styles.css')) }}">
+  <link rel="stylesheet" href="{{ asset('frontend/assets/css/styles.css') }}?v={{ filemtime(public_path('frontend/assets/css/styles.css')) }}">
   
   @php
       $schemaOrg = array_filter([
@@ -86,7 +86,7 @@
   <script type="application/ld+json">
 {!! json_encode($schemaOrg, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
   </script>
-  <script src="{{ asset('assets/script.js') }}" defer></script>
+  <script src="{{ asset('frontend/assets/js/script.js') }}" defer></script>
   @stack('styles')
   @php
       $searchConsole = option_field('search_console');
