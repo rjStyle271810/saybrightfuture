@@ -22,7 +22,7 @@
                 <div>
                 <div class="media-picker-grid" id="modalMediaGrid">
                     @php
-                        $libraryImages = \App\Models\Media::where('mime_type', 'like', 'image/%')->latest()->get()
+                        $libraryImages = \App\Models\Media::where('path', 'like', 'uploads/%')->where('mime_type', 'like', 'image/%')->latest()->get()
                             ->filter(fn ($media) => Str::startsWith($media->path, ['http://', 'https://']) || is_file(public_path($media->path)));
                     @endphp
                     @foreach ($libraryImages as $image)
@@ -42,7 +42,9 @@
                 </div>
                 <aside class="media-picker-details border rounded p-3" id="pickerDetails" hidden aria-label="Attachment details">
                     <h3 class="h6 mb-3">Attachment details</h3>
-                    <img class="d-block rounded w-100 mb-2" id="pickerDetailsImage" alt="">
+                    <div class="media-picker-image rounded mb-2">
+                        <img class="d-block rounded" id="pickerDetailsImage" alt="">
+                    </div>
                     <p class="small text-muted text-break" id="pickerDetailsName"></p>
                     <label class="form-label fw-semibold" for="pickerTitle">Title</label>
                     <input class="form-control mb-3" id="pickerTitle" maxlength="255">

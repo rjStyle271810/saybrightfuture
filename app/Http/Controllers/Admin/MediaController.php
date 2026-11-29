@@ -18,7 +18,7 @@ class MediaController extends Controller
         $selectedId = $request->query('selected');
 
         $trash = $request->query('view') === 'trash';
-        $query = Media::query()->latest();
+        $query = Media::query()->where('path', 'like', 'uploads/%')->latest();
         if ($trash) {
             $query->onlyTrashed();
         }
@@ -289,8 +289,14 @@ class MediaController extends Controller
             return back()->with('error', 'Crop operation failed.');
         }
 
+        $subDir = now()->format('Y') . '/' . now()->format('m');
+        $targetDir = public_path('uploads/' . $subDir);
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0775, true);
+        }
+
         $newFilename = 'cropped-' . Str::slug(pathinfo($media->filename, PATHINFO_FILENAME)) . '-' . time() . '.webp';
-        $newPath = public_path('uploads/' . $newFilename);
+        $newPath = $targetDir . '/' . $newFilename;
 
         imagewebp($cropped, $newPath, 90);
         imagedestroy($cropped);
@@ -299,7 +305,7 @@ class MediaController extends Controller
             'filename' => $newFilename,
             'original_name' => 'cropped-' . $media->original_name,
             'title' => $media->title . ' (Cropped)',
-            'path' => 'uploads/' . $newFilename,
+            'path' => 'uploads/' . $subDir . '/' . $newFilename,
             'disk' => 'public',
             'mime_type' => 'image/webp',
             'size' => filesize($newPath),

@@ -68,47 +68,53 @@
           </div>
         @endif
       </div>
-      <div>
-        <strong>{{ $footerQuickMenu->name ?? 'Navigation' }}</strong>
-        <ul>
-          @if(isset($footerQuickMenu) && $footerQuickMenu->items && $footerQuickMenu->items->count())
-            @include('frontend.menu-branches', ['menuItemsByParent' => $footerQuickMenu->items->groupBy(fn ($item) => $item->parent_id ?? 0), 'parentId' => 0, 'depth' => 0, 'isFooter' => true])
-          @else
-            <li><a href="{{ route('home') }}">Home</a></li>
-            <li><a href="{{ route('about') }}">About Us</a></li>
-            <li><a href="{{ route('approach') }}">Our Approach</a></li>
-            <li><a href="{{ route('faqs') }}">FAQs</a></li>
-            <li><a href="{{ route('contact') }}">Contact Us</a></li>
-          @endif
-        </ul>
+      <div class="footer-col">
+        <button type="button" class="footer-col-toggle" aria-expanded="false"><span>{{ $footerQuickMenu->name ?? 'Navigation' }}</span><svg class="footer-col-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="footer-col-body">
+          <ul>
+            @if(isset($footerQuickMenu) && $footerQuickMenu->items && $footerQuickMenu->items->count())
+              @include('frontend.menu-branches', ['menuItemsByParent' => $footerQuickMenu->items->groupBy(fn ($item) => $item->parent_id ?? 0), 'parentId' => 0, 'depth' => 0, 'isFooter' => true])
+            @else
+              <li><a href="{{ route('home') }}">Home</a></li>
+              <li><a href="{{ route('about') }}">About Us</a></li>
+              <li><a href="{{ route('approach') }}">Our Approach</a></li>
+              <li><a href="{{ route('faqs') }}">FAQs</a></li>
+              <li><a href="{{ route('contact') }}">Contact Us</a></li>
+            @endif
+          </ul>
+        </div>
       </div>
-      <div>
-        <strong>{{ $footerServicesMenu->name ?? 'Our Services' }}</strong>
-        <ul>
-          @if(isset($footerServicesMenu) && $footerServicesMenu->items && $footerServicesMenu->items->count())
-            @include('frontend.menu-branches', ['menuItemsByParent' => $footerServicesMenu->items->groupBy(fn ($item) => $item->parent_id ?? 0), 'parentId' => 0, 'depth' => 0, 'isFooter' => true])
-          @else
-            <li><a href="{{ route('services.accommodation') }}">Accommodation Support</a></li>
-            <li><a href="{{ route('services.cleaning') }}">Cleaning Services</a></li>
-            <li><a href="{{ route('contact') }}">Make an Enquiry</a></li>
-          @endif
-        </ul>
+      <div class="footer-col">
+        <button type="button" class="footer-col-toggle" aria-expanded="false"><span>{{ $footerServicesMenu->name ?? 'Our Services' }}</span><svg class="footer-col-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="footer-col-body">
+          <ul>
+            @if(isset($footerServicesMenu) && $footerServicesMenu->items && $footerServicesMenu->items->count())
+              @include('frontend.menu-branches', ['menuItemsByParent' => $footerServicesMenu->items->groupBy(fn ($item) => $item->parent_id ?? 0), 'parentId' => 0, 'depth' => 0, 'isFooter' => true])
+            @else
+              <li><a href="{{ route('services.accommodation') }}">Accommodation Support</a></li>
+              <li><a href="{{ route('services.cleaning') }}">Cleaning Services</a></li>
+              <li><a href="{{ route('contact') }}">Make an Enquiry</a></li>
+            @endif
+          </ul>
+        </div>
       </div>
       @if(!empty($footerAddress) || !empty($footerServiceArea) || !empty($footerPhoneDisplay) || !empty($footerEmail))
-        <div>
-          <strong>Office</strong>
-          @if(!empty($footerAddress))
-            <p>{{ $footerAddress }}</p>
-          @endif
-          @if(!empty($footerServiceArea))
-            <p>Serving {{ $footerServiceArea }}.</p>
-          @endif
-          @if(!empty($footerPhoneDisplay))
-            <p><strong>Phone:</strong> <a href="tel:{{ $footerPhoneRaw }}">{{ $footerPhoneDisplay }}</a></p>
-          @endif
-          @if(!empty($footerEmail))
-            <p><strong>Email:</strong> <a href="mailto:{{ $footerEmail }}">{{ $footerEmail }}</a></p>
-          @endif
+        <div class="footer-col">
+          <button type="button" class="footer-col-toggle" aria-expanded="false"><span>Office</span><svg class="footer-col-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="footer-col-body">
+            @if(!empty($footerAddress))
+              <p>{{ $footerAddress }}</p>
+            @endif
+            @if(!empty($footerServiceArea))
+              <p>Serving {{ $footerServiceArea }}.</p>
+            @endif
+            @if(!empty($footerPhoneDisplay))
+              <p><strong>Phone:</strong> <a href="tel:{{ $footerPhoneRaw }}">{{ $footerPhoneDisplay }}</a></p>
+            @endif
+            @if(!empty($footerEmail))
+              <p><strong>Email:</strong> <a href="mailto:{{ $footerEmail }}">{{ $footerEmail }}</a></p>
+            @endif
+          </div>
         </div>
       @endif
     </div>

@@ -60,7 +60,7 @@
             </tbody>
         </table>
         <div class="p-3 border-top">
-            {{ $users->links('pagination::bootstrap-5') }}
+            {{ $users->links('vendor.pagination.admin-compact') }}
         </div>
     </div>
 </div>

@@ -27,6 +27,9 @@
     
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="{{ asset('vendor/fontawesome/css/fontawesome.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/fontawesome/css/solid.min.css') }}" rel="stylesheet">
     <!-- Apex Shadcn + ACF Admin CSS -->
     <link href="{{ asset('backend/assets/css/admin.css') }}?v={{ filemtime(public_path('backend/assets/css/admin.css')) }}" rel="stylesheet">
     @if ($themeKey !== 'default')
@@ -103,10 +106,9 @@
                         : collect();
                 @endphp
                 @if($sidebarOptionsPages->count() > 1)
-                    <a class="sidebar-item has-submenu {{ $optionsActive ? 'active' : '' }}"
-                       data-bs-toggle="collapse"
-                       href="#menuGeneralOptions"
-                       role="button"
+                    <a class="sidebar-item has-submenu {{ $optionsActive ? 'active expanded' : '' }}"
+                       href="{{ route('admin.options.index') }}"
+                       data-bs-target="#menuGeneralOptions"
                        aria-expanded="{{ $optionsActive ? 'true' : 'false' }}">
                         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                         <span>General Settings</span>
@@ -141,10 +143,9 @@
                 <div class="sidebar-category">Content Architecture</div>
                 <!-- Pages Module (Collapsible with All Pages & Add New Page) -->
                 @php $pagesActive = request()->routeIs('admin.pages.*'); @endphp
-                <a class="sidebar-item has-submenu {{ $pagesActive ? 'active' : '' }}" 
-                   data-bs-toggle="collapse" 
-                   href="#menuPages" 
-                   role="button" 
+                <a class="sidebar-item has-submenu {{ $pagesActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.pages.index') }}"
+                   data-bs-target="#menuPages"
                    aria-expanded="{{ $pagesActive ? 'true' : 'false' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     <span>Pages</span>
@@ -168,17 +169,37 @@
                 </div>
 
                 <!-- Banners -->
-                <a class="sidebar-item @if(request()->routeIs('admin.banners.*')) active @endif" href="{{ route('admin.banners.index') }}">
+                @php $bannersActive = request()->routeIs('admin.banners.*'); @endphp
+                <a class="sidebar-item has-submenu {{ $bannersActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.banners.index') }}"
+                   data-bs-target="#menuBanners"
+                   aria-expanded="{{ $bannersActive ? 'true' : 'false' }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 5-4 4 3 4-5 5 5"/></svg>
                     <span>Banners</span>
+                    <svg class="sidebar-chevron" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
                 </a>
+                <div class="collapse sidebar-submenu {{ $bannersActive ? 'show' : '' }}" id="menuBanners" data-bs-parent="#adminSidebarAccordion">
+                    <ul class="sidebar-submenu-list">
+                        <li>
+                            <a href="{{ route('admin.banners.index') }}" class="sidebar-subitem {{ request()->routeIs('admin.banners.index') ? 'active' : '' }}">
+                                <span class="subitem-bullet"></span>
+                                <span>All Banners</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.banners.create') }}" class="sidebar-subitem {{ request()->routeIs('admin.banners.create') ? 'active' : '' }}">
+                                <span class="subitem-bullet"></span>
+                                <span>Add New Banner</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
                 <!-- Blog Module (Collapsible with All Articles, Add New, Categories, Tags) -->
                 @php $blogActive = request()->routeIs('admin.blog.*'); @endphp
-                <a class="sidebar-item has-submenu {{ $blogActive ? 'active' : '' }}" 
-                   data-bs-toggle="collapse" 
-                   href="#menuBlog" 
-                   role="button" 
+                <a class="sidebar-item has-submenu {{ $blogActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.blog.index') }}"
+                   data-bs-target="#menuBlog"
                    aria-expanded="{{ $blogActive ? 'true' : 'false' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
                     <span>Blog</span>
@@ -214,17 +235,37 @@
                 </div>
 
                 <!-- Testimonials -->
-                <a class="sidebar-item @if(request()->routeIs('admin.testimonials.*')) active @endif" href="{{ route('admin.testimonials.index') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 5-4 4 3 4-5 5 5"/></svg>
+                @php $testimonialsActive = request()->routeIs('admin.testimonials.*'); @endphp
+                <a class="sidebar-item has-submenu {{ $testimonialsActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.testimonials.index') }}"
+                   data-bs-target="#menuTestimonials"
+                   aria-expanded="{{ $testimonialsActive ? 'true' : 'false' }}">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
                     <span>Testimonials</span>
+                    <svg class="sidebar-chevron" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
                 </a>
+                <div class="collapse sidebar-submenu {{ $testimonialsActive ? 'show' : '' }}" id="menuTestimonials" data-bs-parent="#adminSidebarAccordion">
+                    <ul class="sidebar-submenu-list">
+                        <li>
+                            <a href="{{ route('admin.testimonials.index') }}" class="sidebar-subitem {{ request()->routeIs('admin.testimonials.index') ? 'active' : '' }}">
+                                <span class="subitem-bullet"></span>
+                                <span>All Testimonials</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.testimonials.create') }}" class="sidebar-subitem {{ request()->routeIs('admin.testimonials.create') ? 'active' : '' }}">
+                                <span class="subitem-bullet"></span>
+                                <span>Add New Testimonial</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
 
                 <!-- Services Module (Collapsible with All Services, Add New Service, Categories) -->
                 @php $servicesActive = request()->routeIs('admin.services.*'); @endphp
-                <a class="sidebar-item has-submenu {{ $servicesActive ? 'active' : '' }}" 
-                   data-bs-toggle="collapse" 
-                   href="#menuServices" 
-                   role="button" 
+                <a class="sidebar-item has-submenu {{ $servicesActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.services.index') }}"
+                   data-bs-target="#menuServices"
                    aria-expanded="{{ $servicesActive ? 'true' : 'false' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                     <span>Services</span>
@@ -261,10 +302,9 @@
 
                 <!-- FAQs Module (Collapsible with All FAQs, Add New FAQ, Categories) -->
                 @php $faqsActive = request()->routeIs('admin.faqs.*'); @endphp
-                <a class="sidebar-item has-submenu {{ $faqsActive ? 'active' : '' }}" 
-                   data-bs-toggle="collapse" 
-                   href="#menuFaqs" 
-                   role="button" 
+                <a class="sidebar-item has-submenu {{ $faqsActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.faqs.index') }}"
+                   data-bs-target="#menuFaqs"
                    aria-expanded="{{ $faqsActive ? 'true' : 'false' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span>FAQs</span>
@@ -289,10 +329,9 @@
 
                 <div class="sidebar-category">Custom Fields</div>
                 @php $acfActive = request()->routeIs('admin.acf.*'); @endphp
-                <a class="sidebar-item has-submenu {{ $acfActive ? 'active' : '' }}" 
-                   data-bs-toggle="collapse" 
-                   href="#menuAcf" 
-                   role="button" 
+                <a class="sidebar-item has-submenu {{ $acfActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.acf.index') }}"
+                   data-bs-target="#menuAcf"
                    aria-expanded="{{ $acfActive ? 'true' : 'false' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7zM9 9h6M9 13h4M9 17h2"></path></svg>
                     <span>ACF</span>
@@ -323,10 +362,9 @@
 
                 <div class="sidebar-category">System Settings</div>
                 @php $settingsActive = request()->routeIs('admin.settings.*') || request()->routeIs('admin.profile.*'); @endphp
-                <a class="sidebar-item has-submenu {{ $settingsActive ? 'active' : '' }}" 
-                   data-bs-toggle="collapse" 
-                   href="#menuSettings" 
-                   role="button" 
+                <a class="sidebar-item has-submenu {{ $settingsActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.settings.index') }}"
+                   data-bs-target="#menuSettings"
                    aria-expanded="{{ $settingsActive ? 'true' : 'false' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     <span>Settings &amp; Info</span>
@@ -350,10 +388,9 @@
                 </div>
 
                 @php $usersActive = request()->routeIs('admin.users.*'); @endphp
-                <a class="sidebar-item has-submenu {{ $usersActive ? 'active' : '' }}" 
-                   data-bs-toggle="collapse" 
-                   href="#menuUsers" 
-                   role="button" 
+                <a class="sidebar-item has-submenu {{ $usersActive ? 'active expanded' : '' }}"
+                   href="{{ route('admin.users.index') }}"
+                   data-bs-target="#menuUsers"
                    aria-expanded="{{ $usersActive ? 'true' : 'false' }}">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                     <span>Users &amp; Roles</span>
@@ -594,17 +631,30 @@
             }
         });
 
-        // Sync Collapsible Menu Chevrons
+        // Sync Collapsible Menu Chevrons (clicking chevron toggles submenu; clicking module link navigates to listing)
+        document.querySelectorAll('.sidebar-item.has-submenu .sidebar-chevron').forEach(chevron => {
+            chevron.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const link = this.closest('.sidebar-item.has-submenu');
+                const targetSelector = link?.getAttribute('data-bs-target');
+                const collapseEl = targetSelector ? document.querySelector(targetSelector) : null;
+                if (collapseEl && window.bootstrap) {
+                    window.bootstrap.Collapse.getOrCreateInstance(collapseEl).toggle();
+                }
+            });
+        });
+
         document.querySelectorAll('.sidebar-submenu').forEach(collapseEl => {
             collapseEl.addEventListener('show.bs.collapse', function () {
-                const trigger = document.querySelector(`[href="#${this.id}"]`);
+                const trigger = document.querySelector(`[data-bs-target="#${this.id}"], [href="#${this.id}"]`);
                 if (trigger) {
                     trigger.setAttribute('aria-expanded', 'true');
                     trigger.classList.add('expanded');
                 }
             });
             collapseEl.addEventListener('hide.bs.collapse', function () {
-                const trigger = document.querySelector(`[href="#${this.id}"]`);
+                const trigger = document.querySelector(`[data-bs-target="#${this.id}"], [href="#${this.id}"]`);
                 if (trigger) {
                     trigger.setAttribute('aria-expanded', 'false');
                     trigger.classList.remove('expanded');

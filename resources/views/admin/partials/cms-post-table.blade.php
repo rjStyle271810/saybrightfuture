@@ -107,6 +107,12 @@
                         <td data-cms-col="thumbnail" class="cms-col-compact">
                             @if(filled($thumb))
                                 <img src="{{ asset($thumb) }}" alt="" class="rounded border" style="width: 42px; height: 42px; object-fit: cover;">
+                            @elseif($module === 'testimonials')
+                                @php
+                                    $tWords = preg_split('/\s+/', trim($title));
+                                    $tInitials = Str::upper(Str::substr($tWords[0] ?? 'T', 0, 1) . Str::substr($tWords[1] ?? '', 0, 1));
+                                @endphp
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold" style="width: 42px; height: 42px; background: var(--brand-ink, #143e38); color: #dce995; font-size: 0.78rem;" title="{{ $title }}">{{ $tInitials }}</span>
                             @else
                                 <span class="d-inline-flex align-items-center justify-content-center rounded border bg-light text-muted" style="width: 42px; height: 42px;" aria-hidden="true">
                                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
@@ -251,7 +257,7 @@
                 @endif
             </div>
             @if($records->hasPages())
-                <div>{{ $records->links('pagination::bootstrap-5') }}</div>
+                <div>{{ $records->links('vendor.pagination.admin-compact') }}</div>
             @endif
         </div>
     @endif

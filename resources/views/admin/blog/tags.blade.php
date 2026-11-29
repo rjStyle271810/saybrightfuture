@@ -133,7 +133,7 @@
 
             @if($tags->hasPages())
                 <div class="p-3 border-top">
-                    {{ $tags->links('pagination::bootstrap-5') }}
+                    {{ $tags->links('vendor.pagination.admin-compact') }}
                 </div>
             @endif
         </div>

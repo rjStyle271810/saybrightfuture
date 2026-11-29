@@ -22,7 +22,7 @@
 @endphp
 <section class="hero" aria-labelledby="hero-title">
   <div class="hero-layout wrap">
-    <div class="hero-copy">
+    <div class="hero-content">
       @if(filled($heroEyebrow))<p class="eyebrow">{{ $heroEyebrow }}</p>@endif
       @if(filled($page?->title))<h1 id="hero-title">{{ $page->title }}</h1>@endif
       @if(filled($page?->content))<div class="intro">{!! \App\Support\RichText::render($page->content) !!}</div>@endif
@@ -118,7 +118,7 @@
           <div class="service-photo">
             <img src="{{ asset($service->image ?? 'frontend/assets/images/accommodation.jpg') }}" alt="{{ $service->title }}" loading="lazy" decoding="async">
           </div>
-          <div class="service-copy">
+          <div class="service-content">
             <span class="service-icon">
               @if($service->category === 'cleaning')
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3"/></svg>

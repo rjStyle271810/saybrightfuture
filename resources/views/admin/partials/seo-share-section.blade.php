@@ -3,7 +3,7 @@
     <div class="seo-section-body d-grid gap-3">
         <div class="seo-preview seo-share-preview">
             <img class="seo-share-image" data-share-image alt="">
-            <div class="seo-share-copy">
+            <div class="seo-share-text">
                 <div class="small text-muted text-break" data-share-url></div>
                 <div class="seo-preview-title" data-share-title></div>
                 <p class="small mb-0 mt-1" data-share-description></p>

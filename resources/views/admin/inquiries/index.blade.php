@@ -197,7 +197,7 @@
                 </tbody>
             </table>
             <div class="p-3 border-top">
-                {{ $inquiries->links('pagination::bootstrap-5') }}
+                {{ $inquiries->links('vendor.pagination.admin-compact') }}
             </div>
         @endif
     </div>

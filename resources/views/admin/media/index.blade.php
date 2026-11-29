@@ -137,7 +137,7 @@
                     </div>
 
                     <div class="mt-4">
-                        {{ $mediaItems->links('pagination::bootstrap-5') }}
+                        {{ $mediaItems->links('vendor.pagination.admin-compact') }}
                     </div>
                 @endif
             </div>

@@ -28,7 +28,7 @@
             @endphp
             @if($hasSlider)<div class="swiper-slide" data-banner-slide>@endif
             <div class="hero-layout wrap">
-                <div class="hero-copy">
+                <div class="hero-content">
                     @if($banner->eyebrow)<p class="eyebrow">{{ $banner->eyebrow }}</p>@endif
                     @if($loop->first)<h1>@else<h2 class="home-banner-title">@endif
                         {{ $banner->title }}@if($highlightText)<em>{{ $highlightText }}</em>@endif

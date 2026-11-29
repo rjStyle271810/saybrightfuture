@@ -86,7 +86,7 @@
   <script type="application/ld+json">
 {!! json_encode($schemaOrg, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
   </script>
-  <script src="{{ asset('frontend/assets/js/script.js') }}" defer></script>
+  <script src="{{ asset('frontend/assets/js/script.js') }}?v={{ filemtime(public_path('frontend/assets/js/script.js')) }}" defer></script>
   @stack('styles')
   @php
       $searchConsole = option_field('search_console');
